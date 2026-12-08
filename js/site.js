@@ -34,7 +34,7 @@
   };
 
   const dataScripts = {
-    school: "js/data/school.js?v=a715d0fefc99",
+    school: "js/data/school.js?v=cc2b252870b2",
     teach: "js/data/teach.js?v=95cc00147d76",
     tools: "js/data/tools.js?v=78e7d4748c46",
     exams: "js/data/exams.js?v=114c9f2cfdd8",
@@ -106,6 +106,7 @@
     "google-play": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"M3 2v20l11-10Z\" fill=\"#00a9e0\"/><path d=\"m3 2 14 8-3 2Z\" fill=\"#00c06b\"/><path d=\"m14 12 3 2 5-2-5-2Z\" fill=\"#ffcf00\"/><path d=\"m3 22 14-8-3-2Z\" fill=\"#f24c55\"/></svg>",
     "apple-store": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><rect width=\"24\" height=\"24\" rx=\"5\" fill=\"#147ce5\"/><path d=\"m9 5 10 16M15 5 5 21M4 15h16\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",
     "app": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><g fill=\"currentColor\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></g></svg>",
+    "download": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
     "document": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><path d=\"M5 2h9l5 5v15H5ZM14 2v6h5M8 12h8M8 16h8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"/></svg>",
     "website": "<svg viewBox=\"0 0 24 24\" focusable=\"false\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><ellipse cx=\"12\" cy=\"12\" rx=\"4\" ry=\"9\"/><path d=\"M3 12h18\"/></g></svg>"
   };
@@ -147,6 +148,8 @@
     if (type === "video" && /(?:youtube\.com|youtu\.be|youtube-nocookie\.com)/.test(lower)) return "youtube";
     if (/play\.google\.com/.test(lower)) return "google-play";
     if (/apps\.apple\.com/.test(lower)) return "apple-store";
+    // A release asset link starts a file download, so it says so rather than showing a globe.
+    if (type === "website" && /^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/(?:latest\/)?download\//.test(lower)) return "download";
     return type === "app" ? "app" : type;
   }
 

@@ -142,6 +142,7 @@ window.PF_DATA.school = {
       },
       {
        "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
        "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "resourceId": "arvind-gupta-toys-1-1-8",
        "links": [
@@ -160,7 +161,19 @@ window.PF_DATA.school = {
         {
          "label": "YouTube",
          "urls": [
-          "https://youtube.com/@arvindguptatoys",
+          "https://youtube.com/@arvindguptatoys"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Purnima Bharat",
+       "desc": "Hindi Education Channel - Hindi education YouTube channel for primary and middle school students",
+       "resourceId": "purnima-bharat-nursery",
+       "links": [
+        {
+         "label": "YouTube",
+         "urls": [
           "https://www.youtube.com/@purnimabharat2467/playlists"
          ]
         }
@@ -511,6 +524,7 @@ window.PF_DATA.school = {
       },
       {
        "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
        "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
@@ -1147,6 +1161,7 @@ window.PF_DATA.school = {
       },
       {
        "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
        "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
