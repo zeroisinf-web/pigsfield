@@ -18,6 +18,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { applyChrome } from "./build-chrome.mjs";
+import { cardIcon, pageIcon } from "./page-icons.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE = path.join(ROOT, "exams", "index.html");
@@ -129,7 +130,7 @@ function examMarkup() {
 /** The hub: a card for each exam page, then the panels that stay on it. */
 export function renderExams() {
   const markup = examMarkup();
-  const cards = EXAM_PAGES.map((page) => `<a class="topic-card" href="${page.slug}/"><span class="topic-card-name">${esc(page.name)}</span><span class="topic-card-note">${esc(page.description)}</span></a>`).join("");
+  const cards = EXAM_PAGES.map((page) => `<a class="topic-card" href="${page.slug}/">${cardIcon(page.slug)}<span class="topic-card-name">${esc(page.name)}</span><span class="topic-card-note">${esc(page.description)}</span></a>`).join("");
   const keys = markup.panelDefinitions.map((definition) => definition.key).filter((key) => !SPLIT_KEYS.includes(key));
   return `<div class="topic-index exam-guides">${cards}</div>${markup.prerendered(keys)}`;
 }
@@ -170,7 +171,7 @@ export function renderExamPage(page) {
   <a class="skip-link" href="#main-content">Skip to content</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">Home</a></li><li><a href="../">Competitive Exams</a></li><li aria-current="page">${esc(page.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><h1>${esc(page.h1)}</h1>${page.intro.map((paragraph) => `<p class="lede">${esc(paragraph)}</p>`).join("")}</div></section>
+    <section class="page-hero"><div class="container">${pageIcon(page.slug)}<h1>${esc(page.h1)}</h1>${page.intro.map((paragraph) => `<p class="lede">${esc(paragraph)}</p>`).join("")}</div></section>
     <section class="explorer"><div class="container">
       <div class="ai-privacy"><strong>Always confirm the notification:</strong><span>Syllabus, eligibility, dates and patterns can change. Use this as a study map, then verify current requirements on the official exam website.</span></div>
       <div id="exam-root" data-exam-page="${esc(page.slug)}">${markup.prerendered([page.key], true)}</div>

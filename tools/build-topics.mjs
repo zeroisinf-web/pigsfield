@@ -27,6 +27,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import { applyChrome } from "./build-chrome.mjs";
+import { cardIcon, pageIcon } from "./page-icons.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = "https://pigsfield.com";
@@ -455,10 +456,10 @@ export function renderTopicIndex(data, destination) {
     // A pathway the catalogue marks as highlighted keeps its accent and the line written
     // for it; the hub accordion was the only thing that used to show either.
     const note = source.highlight && source.note ? source.note : firstSentence(topic.intro);
-    return `<a class="topic-card${source.highlight ? " topic-card-highlight" : ""}" href="${esc(topic.slug)}/"><span class="topic-card-name">${esc(topic.name)}</span><span class="topic-card-count">${count} ${count === 1 ? "resource" : "resources"}</span><span class="topic-card-note">${esc(note)}</span></a>`;
+    return `<a class="topic-card${source.highlight ? " topic-card-highlight" : ""}" href="${esc(topic.slug)}/">${cardIcon(topic.slug)}<span class="topic-card-name" data-resources="${count}">${esc(topic.name)}</span><span class="topic-card-note">${esc(note)}</span></a>`;
   }).concat(
     (destination.extraCards || []).map((card) =>
-      `<a class="topic-card${card.highlight ? " topic-card-highlight" : ""}" href="${esc(card.href)}"${card.external ? ' target="_blank" rel="noopener noreferrer"' : ""}><span class="topic-card-name">${esc(card.name)}</span><span class="topic-card-count">${esc(card.count)}</span><span class="topic-card-note">${esc(card.note)}</span></a>`
+      `<a class="topic-card${card.highlight ? " topic-card-highlight" : ""}" href="${esc(card.href)}"${card.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${cardIcon(card.icon || "directory")}<span class="topic-card-name">${esc(card.name)}</span><span class="topic-card-count">${esc(card.count)}</span><span class="topic-card-note">${esc(card.note)}</span></a>`
     )
   ).join("");
   const leftovers = leftoverGroups(data, destination).map(({ title, source }) =>
@@ -466,8 +467,7 @@ export function renderTopicIndex(data, destination) {
         ${renderResources(source)}
       </div></section>`).join("\n      ");
   return [
-    `<p class="topic-count"><strong>${total}</strong> ${total === 1 ? "resource" : "resources"}</p>`,
-    `<div class="topic-index">${cards}</div>`,
+    `<div class="topic-index" data-resources="${total}">${cards}</div>`,
     leftovers
   ].filter(Boolean).join("\n      ");
 }
@@ -498,7 +498,7 @@ export function buildHubs({ root = ROOT, check = false, data }) {
 function renderSiblings(destination, current) {
   return destination.topics
     .filter((topic) => topic.slug !== current.slug)
-    .map((topic) => `<a class="button ghost" href="../${topic.slug}/">${esc(topic.name)}</a>`)
+    .map((topic) => `<a class="button ghost" href="../${topic.slug}/">${cardIcon(topic.slug)}${esc(topic.name)}</a>`)
     .join("");
 }
 
@@ -570,10 +570,9 @@ function topicPageHtml(destination, topic, source) {
   <a class="skip-link" href="#main-content">Skip to content</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">Home</a></li><li><a href="../">${esc(destination.parentName)}</a></li><li aria-current="page">${esc(topic.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><h1>${esc(topic.h1)}</h1><p class="lede"><strong>${esc(topic.tagline)}</strong> ${esc(topic.intro)}</p>${alternateLinks(route) ? `<p><a class="text-link" href="../../hi/${destination.dest}/${topic.slug}/" hreflang="hi-IN" lang="hi">यह पेज हिन्दी में पढ़ें</a></p>` : ""}</div></section>
+    <section class="page-hero"><div class="container">${pageIcon(topic.slug)}<h1>${esc(topic.h1)}</h1><p class="lede"><strong>${esc(topic.tagline)}</strong> ${esc(topic.intro)}</p></div></section>
     <section class="section"><div class="container">
-      <p class="topic-count"><strong>${count}</strong> ${count === 1 ? "resource" : "resources"}</p>
-      <div class="topic-list">
+      <div class="topic-list" data-resources="${count}">
         ${renderResources(source)}
       </div>
     </div></section>
@@ -629,10 +628,9 @@ export function renderHindiTopicPage(destination, topic, source) {
   <a class="skip-link" href="#main-content">सीधे सामग्री पर जाएँ</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../../">होम</a></li><li><a href="../">${esc(hindi.parentName)}</a></li><li aria-current="page">${esc(words.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><h1>${esc(words.h1)}</h1><p class="lede">${esc(words.intro)}</p><p><a class="text-link" href="../../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
+    <section class="page-hero"><div class="container">${pageIcon(topic.slug)}<h1>${esc(words.h1)}</h1><p class="lede">${esc(words.intro)}</p></div></section>
     <section class="section"><div class="container">
-      <p class="topic-count"><strong>${items.length}</strong> संसाधन</p>
-      <div class="topic-list">
+      <div class="topic-list" data-resources="${items.length}">
         ${renderResources(source, true)}
       </div>
     </div></section>
@@ -665,14 +663,14 @@ export function renderHindiHub(data, destination) {
   const cards = destination.topics.filter((topic) => hindi.topics[topic.slug]).map((topic) => {
     const words = hindi.topics[topic.slug];
     const count = topicPayload(sourceFor(data, destination, topic)).length;
-    return `<a class="topic-card" href="${esc(topic.slug)}/"><span class="topic-card-name">${esc(words.name)}</span><span class="topic-card-count">${count} संसाधन</span><span class="topic-card-note">${esc(`${words.intro.split("।")[0]}।`)}</span></a>`;
+    return `<a class="topic-card" href="${esc(topic.slug)}/">${cardIcon(topic.slug)}<span class="topic-card-name" data-resources="${count}">${esc(words.name)}</span><span class="topic-card-note">${esc(`${words.intro.split("।")[0]}।`)}</span></a>`;
   }).join("");
   const html = `${HINDI_HEAD(canonical, englishRoute, { ...hindi.hub, base: "../../", graph }, `${ORIGIN}/assets/og/${destination.dest}.jpg`, `Pigsfield: ${hindi.parentName}`)}
 <body data-page="${esc(destination.dest)}">
   <a class="skip-link" href="#main-content">सीधे सामग्री पर जाएँ</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">होम</a></li><li aria-current="page">${esc(hindi.parentName)}</li></ol></div>
-    <section class="page-hero"><div class="container"><h1>${esc(hindi.hub.h1)}</h1><p class="lede">${esc(hindi.hub.intro)}</p><p><a class="text-link" href="../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
+    <section class="page-hero"><div class="container">${pageIcon(destination.dest)}<h1>${esc(hindi.hub.h1)}</h1><p class="lede">${esc(hindi.hub.intro)}</p></div></section>
     <section class="section stage-nav-band"><div class="container">
       <h2 class="stage-nav-title">अपना रास्ता चुनें</h2>
       <div class="topic-index">${cards}</div>
@@ -690,14 +688,15 @@ export function renderHindiHub(data, destination) {
 export function homeCounts(data) {
   const pigbang = (data.pigbang.tabs || []).reduce((sum, tab) => sum + (tab.items || []).length, 0);
   const total = (key) => destinationCount(data, { module: key });
-  return { school: `${total("school")} resources`, pigbang: `${pigbang} titles`, teach: `${total("teach")} resources`, tools: `${total("tools")} tools`, govt: `${total("govt")} resources` };
+  return { school: total("school"), pigbang, teach: total("teach"), tools: total("tools"), govt: total("govt") };
 }
 
+/** Pillar sizes are kept on the homepage as data attributes for maintainers, not shown to visitors. */
 function buildHomeCounts({ root, check, data }) {
   const file = path.join(root, "index.html");
   const html = fs.readFileSync(file, "utf8");
   const counts = homeCounts(data);
-  const next = html.replace(/<span data-count="([a-z]+)">[^<]*<\/span>/g, (match, key) => counts[key] ? `<span data-count="${key}">${counts[key]}</span>` : match);
+  const next = html.replace(/data-count="([a-z]+)" data-resources="[^"]*"/g, (match, key) => key in counts ? `data-count="${key}" data-resources="${counts[key]}"` : match);
   if (next === html) return { stale: [], written: [] };
   if (check) return { stale: ["/ (homepage counts)"], written: [] };
   fs.writeFileSync(file, next, "utf8");

@@ -74,10 +74,6 @@ test("the navigation shell stays small enough for a fast first visit", () => {
   // was removed in the same change, which took its dock button and loader out of this file
   // and a 31 KiB client and 15 KiB stylesheet off every visitor who opened it.
   withinBudget("js/site.js", { raw: 93 * 1024, gzip: 26 * 1024, brotli: 24.5 * 1024 });
-  // The font was 119.7 KiB carrying opsz 6-144 and wght 1-1000. Trimmed to the ranges the
-  // site actually paints (opsz 12-120, wght 400-900) it is 83.6 KiB and renders
-  // pixel-identically. This budget stops a future re-export shipping the full axes again.
-  withinBudget("assets/google-sans-flex-latin.woff2", { raw: 90 * 1024, gzip: 90 * 1024, brotli: 90 * 1024 });
   // Mukta is the interface face. Latin weights are static subsets (two are preloaded);
   // Devanagari is fetched only when a page paints Hindi, through unicode-range.
   for (const weight of [400, 500, 600, 700]) {

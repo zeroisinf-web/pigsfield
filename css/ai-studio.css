@@ -669,4 +669,7 @@
 .ai-page-hero { border-bottom: 0; background: transparent; }
 .ai-page-heading { font-weight: 700; letter-spacing: -.025em; }
 .ai-close-btn { box-shadow: none; font-weight: 500; }
-.ai-page-badge { display: none; }
+/* The sparkle sits in the same tinted tile as every other page's icon. */
+.ai-page-badge { display: grid; width: 3.1rem; height: 3.1rem; margin-bottom: .6rem; place-items: center; border-radius: .95rem; background: color-mix(in srgb, var(--icon-tint) 11%, var(--paper)); color: var(--icon-tint); }
+.ai-page-badge .eyebrow { display: none; }
+.ai-page-icon .ui-icon { width: 1.55rem; height: 1.55rem; }

@@ -14,7 +14,7 @@
   if (!document.querySelector('link[href*="ai-studio.css"]')) {
     const studioStyle = document.createElement("link");
     studioStyle.rel = "stylesheet";
-    studioStyle.href = assetUrl("css/ai-studio.css?v=08eff9495169");
+    studioStyle.href = assetUrl("css/ai-studio.css?v=54cdcfb26204");
     document.head.append(studioStyle);
   }
 

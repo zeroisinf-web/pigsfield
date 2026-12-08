@@ -772,7 +772,7 @@
   }
 
   function warmAIStudio() {
-    return loadScript("js/ai-studio.js?v=b22d487a6907");
+    return loadScript("js/ai-studio.js?v=ce8230bdada4");
   }
 
   function openAIStudio(event) {
