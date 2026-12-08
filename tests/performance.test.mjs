@@ -153,7 +153,9 @@ test("each route keeps its directly referenced payload within a mobile-safe ceil
     // The Hindi pair carries the same resources with Hindi framing (tools/build-topics.mjs).
     ["hi/rights/information-and-records/index.html", 320, 148],
     // NCERT Library: ships the compact book catalog (~51 KiB Brotli) and loads PDF.js only when a chapter opens.
-    ["ncert/index.html", 675, 166]
+    // Raw 675 -> 695 KiB and Brotli 166 -> 171 KiB for progressive byte-range chapter streaming, short-read recovery,
+    // and touch book-flip swipe gestures.
+    ["ncert/index.html", 695, 171]
   ];
 
   for (const [htmlFile, rawBudgetKiB, brotliBudgetKiB] of routes) {
