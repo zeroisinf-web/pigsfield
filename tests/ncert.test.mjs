@@ -69,6 +69,75 @@ test("only NCERT file paths are accepted, in NCERT's own spelling", () => {
   }
 });
 
+const DIKSHA_FILES = "https://files.odev.oci.diksha.gov.in/ntp-content-production/";
+
+test("RSCERT books are read from DIKSHA's file store, and only in its one path shape", () => {
+  for (const [path, href] of [
+    ["diksha:content/assets/do_31429542814681497613783/1_nanhe_kadam_bhag_1.pdf", `${DIKSHA_FILES}content/assets/do_31429542814681497613783/1_nanhe_kadam_bhag_1.pdf`],
+    ["diksha:content/do_3139737150158192641275/artifact/cover.png", `${DIKSHA_FILES}content/do_3139737150158192641275/artifact/cover.png`],
+    ["diksha:collection/do_31429542814681497613783/artifact/cover.jpg", `${DIKSHA_FILES}collection/do_31429542814681497613783/artifact/cover.jpg`]
+  ]) {
+    const target = ncertTarget(path);
+    assert.ok(target, `${path} must be accepted`);
+    assert.equal(target.url.href, href);
+    assert.equal(target.origin, "https://files.odev.oci.diksha.gov.in");
+  }
+
+  for (const rejected of [
+    "rbse:books-2019/books-2026/cls9/it.pdf",            // RBSE's books are linked, never fetched
+    "diksha:",
+    "diksha:content/assets/abc/x.pdf",                   // not a DIKSHA id
+    "diksha:content/assets/do_1/sub/x.pdf",              // deeper than DIKSHA's folders
+    "diksha:content/assets/do_1/../../../x.pdf",         // traversal
+    "diksha:content/assets/do_1/%2e%2e/x.pdf",           // encoded traversal
+    "diksha:content/assets/do_1/x.html",                 // not a PDF
+    "diksha:content/do_1/artifact/x.pdf",                // an artifact is a cover image
+    "diksha:content/assets/do_1/x.pdf?u=https://evil.example",
+    "diksha:https://evil.example/content/assets/do_1/x.pdf",
+    "diksha://evil.example/content/assets/do_1/x.pdf",
+    "DIKSHA:content/assets/do_1/x.pdf"                   // the prefix is exact, and no NCERT path either
+  ]) {
+    assert.equal(ncertTarget(rejected), null, `${JSON.stringify(rejected)} must be rejected`);
+  }
+});
+
+test("every file in the Rajasthan catalogue passes the route; RBSE's stay links", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const ctx = vm.createContext({ window: {} });
+  new vm.Script(readFileSync(new URL("../js/data/rajasthan.js", import.meta.url), "utf8")).runInContext(ctx);
+  const { books, files } = ctx.window.PF_RAJASTHAN;
+  assert.ok(books.length >= 100, "RSCERT's DIKSHA books and RBSE's list are both there");
+  // js/ncert.js spells DIKSHA files this way (rjFile).
+  const asked = (file) => `diksha:${file.replace(/^a\//, "content/assets/")}`;
+  let dikshaFiles = 0;
+  for (const [code, , , , , cover, items, extras, source] of books) {
+    for (const [, file] of [...items, ...extras, ...(cover ? [["cover", cover]] : [])]) {
+      if (source === "rbse") {
+        assert.match(file, /^rbse:books-2019\/books-20\d\d\/[\w]+\/[\w.-]+\.pdf$/i, `${code}: ${file}`);
+        assert.equal(ncertTarget(file), null, `${code}: RBSE files are not proxied`);
+      } else {
+        assert.ok(ncertTarget(asked(file)), `${code}: ${file} must pass /api/ncert`);
+        dikshaFiles++;
+      }
+    }
+  }
+  assert.ok(dikshaFiles > 300, "lessons, whole books, guides and covers");
+  assert.equal(files.diksha, DIKSHA_FILES);
+});
+
+test("a DIKSHA file streams back, and a redirect off DIKSHA's host is refused", async () => {
+  const path = "diksha:content/assets/do_31429542814681497613783/lesson.pdf";
+  const asked = stubFetch((url) => upstream(PDF, { status: 200, headers: { "Content-Type": "application/pdf" } }, url));
+  const response = await handleNcert(...ncertRequest(path));
+  assert.equal(response.status, 200);
+  assert.equal(asked[0].url, `${DIKSHA_FILES}content/assets/do_31429542814681497613783/lesson.pdf`);
+  assert.equal(asked[0].init.headers["User-Agent"], undefined, "the route sends no borrowed browser identity");
+
+  stubFetch(() => upstream(PDF, { status: 200, headers: { "Content-Type": "application/pdf" } }, "https://ncert.nic.in/textbook/pdf/x.pdf"));
+  assert.equal((await handleNcert(...ncertRequest(path))).status, 404);
+});
+
 test("a chapter streams back same-origin with its length and long cache life", async () => {
   const asked = stubFetch((url) => upstream(PDF, {
     status: 200,
@@ -183,7 +252,7 @@ test("site-wide search indexes NCERT textbooks and collections into /ncert/", as
     loadScript: () => Promise.resolve()
   });
   new vm.Script(ncertData).runInContext(ctx);
-  new vm.Script(`const { PF, dataScripts, dataPages, topicRoutes, dataLabels, loadScript } = globalThis;\n${site.slice(start, end)}\nglobalThis.searchApi = { loadData, ncertSearchEntries, searchEntries };`).runInContext(ctx);
+  new vm.Script(`const { PF, dataScripts, dataPages, topicRoutes, dataLabels, loadScript } = globalThis;\n${site.slice(start, end)}\nglobalThis.searchApi = { loadData, ncertSearchEntries, rajasthanSearchEntries, searchEntries };`).runInContext(ctx);
 
   const loaded = await ctx.searchApi.loadData("ncert");
   assert.equal(loaded, ctx.window.PF_NCERT);
@@ -198,12 +267,20 @@ test("site-wide search indexes NCERT textbooks and collections into /ncert/", as
 
   const chandrayaan = ctx.searchApi.searchEntries("chandrayaan", entries);
   assert.ok(chandrayaan.some((item) => item.url.includes("/ncert/?collection=modules")), "collection queries find the matching NCERT section");
+
+  new vm.Script(readFileSync(new URL("../js/data/rajasthan.js", import.meta.url), "utf8")).runInContext(ctx);
+  const rajasthan = ctx.searchApi.rajasthanSearchEntries(await ctx.searchApi.loadData("rajasthan"));
+  assert.equal(rajasthan.length, ctx.window.PF_RAJASTHAN.books.length);
+  const find = (query) => ctx.searchApi.searchEntries(query, rajasthan);
+  assert.ok(find("rajasthan ko jano").some((item) => item.title.startsWith("Rajasthan Ko Jano, Part 1 · Class 9") && /\/ncert\/\?shelf=rajasthan&book=rb9/.test(item.url)));
+  assert.ok(find("hamara rajasthan class 6").some((item) => item.title.includes("हमारा राजस्थान") && item.description.endsWith("RSCERT")));
+  assert.ok(find("nanhe kadam").length >= 2, "a romanised title finds the Hindi book");
 });
 
 test("exam pages point NCERT books links to /ncert/ and feature the roadmap callout", async () => {
   const { readFileSync } = await import("node:fs");
   const roadmap = readFileSync(new URL("../exams/ncert-books-for-upsc-ras-ssc/index.html", import.meta.url), "utf8");
-  assert.match(roadmap, /<article class="syllabus-item exam-callout" data-featured>[\s\S]*?NCERT Library[\s\S]*?href="\/ncert\/"/);
+  assert.match(roadmap, /<article class="syllabus-item exam-callout" data-featured>[\s\S]*?NCERT Library[\s\S]*?href="\/ncert\/\?class=6-12"[\s\S]*?href="\/ncert\/\?shelf=rajasthan"/);
   assert.doesNotMatch(roadmap, /ncert\.nic\.in\/textbook\.php|\[Standard Books\]/);
 
   for (const file of ["../exams/index.html", "../exams/upsc/index.html", "../exams/ras/index.html"]) {

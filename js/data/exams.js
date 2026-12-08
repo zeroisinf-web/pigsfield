@@ -8,12 +8,12 @@ window.PF_DATA.exams = {
    "text": "Every NCERT textbook from Class 1 to 12 in Hindi, English, Urdu and 20 more languages. Read any chapter right here.",
    "links": [
     {
-     "label": "Open the library",
-     "url": "/ncert/"
+     "label": "Open Class 6 to 12",
+     "url": "/ncert/?class=6-12"
     },
     {
-     "label": "Class 6 to 12",
-     "url": "/ncert/?class=6-12"
+     "label": "Rajasthan books",
+     "url": "/ncert/?shelf=rajasthan"
     }
    ]
   },
@@ -1464,8 +1464,9 @@ window.PF_DATA.exams = {
    },
    {
     "topic": "Rajasthan school-level state content",
-    "srcText": "RBSE / Rajasthan Board Download Books. (Rajasthan Board of Secondary Education)",
-    "srcUrl": "https://rajeduboard.rajasthan.gov.in/books/index.htm"
+    "srcText": "Rajasthan books — RSCERT's Hamara Rajasthan (Class 6 to 8), readable here, and RBSE's Rajasthan Ko Jano (Class 9 and 10). (RSCERT, RBSE)",
+    "srcUrl": "/ncert/?shelf=rajasthan",
+    "srcLabel": "Rajasthan books"
    },
    {
     "topic": "Rajasthan economy",

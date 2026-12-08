@@ -28,6 +28,7 @@
 .nl-class:active, .nl-shelf:active, .nl-collection:active { transform: scale(.98); }
 
 .nl-shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem; }
+.nl-h2 + .nl-shelves { margin-top: 0; }
 .nl-shelf { display: flex; flex-direction: column; gap: .1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color 160ms ease, background 160ms ease; }
 .nl-shelf b { font-size: .98rem; font-weight: 600; }
 .nl-shelf small { color: var(--ink-soft); font-size: .84rem; }
@@ -84,6 +85,8 @@
 .nl-cover-sm .nl-cover-fallback b { font-size: .5rem; -webkit-line-clamp: 4; }
 .nl-cover-md { width: 100%; }
 .nl-badge { position: absolute; bottom: .45rem; left: .45rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: rgba(13, 14, 16, .78); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: .01em; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.nl-badge-end { left: auto; right: .45rem; display: inline-flex; align-items: center; gap: .25rem; }
+.nl-badge-end .ui-icon { width: .8rem; height: .8rem; }
 
 /* ---------- Rows (other publications, named chapters) ---------- */
 .nl-rows { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); list-style: none; }

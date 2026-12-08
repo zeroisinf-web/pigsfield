@@ -155,7 +155,10 @@ test("each route keeps its directly referenced payload within a mobile-safe ceil
     // NCERT Library: ships the compact book catalog (~51 KiB Brotli) and loads PDF.js only when a chapter opens.
     // Raw 675 -> 695 KiB and Brotli 166 -> 171 KiB for progressive byte-range chapter streaming, short-read recovery,
     // and touch book-flip swipe gestures.
-    ["ncert/index.html", 695, 171]
+    // Raised to 780 raw and 190 Brotli (about 2% headroom, like the rest) for the Rajasthan
+    // shelf: js/data/rajasthan.js lists 102 RSCERT and RBSE books with every lesson's file,
+    // since DIKSHA follows no naming rule (+69 KiB raw, +15 KiB Brotli).
+    ["ncert/index.html", 780, 190]
   ];
 
   for (const [htmlFile, rawBudgetKiB, brotliBudgetKiB] of routes) {
