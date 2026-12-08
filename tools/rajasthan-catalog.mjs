@@ -18,9 +18,11 @@
 //   [code, class, subject, language, title, cover, items, extras, source, alias?]
 //   items/extras  [[label, file], ...]
 //
-// where a DIKSHA file or cover is stored without DIKSHA_FILES in front (a PDF's
-// "content/assets/" folder shortened to "a/") and an RBSE file as
-// "rbse:<path on rajeduboard.rajasthan.gov.in>"; js/ncert.js adds the prefixes back.
+// where a DIKSHA file is stored without DIKSHA_FILES in front (a PDF's "content/assets/"
+// folder shortened to "a/") and an RBSE file as "rbse:<path on rajeduboard.rajasthan.gov.in>";
+// js/ncert.js adds the prefixes back. cover is the book's own WebP in assets/rajasthan/,
+// made from DIKSHA's poster by tools/rajasthan-covers.py (DIKSHA's thumbnails are ~56 px);
+// RBSE books have none.
 // source is the DIKSHA id (its public page is diksha.gov.in/play/...) or "rbse"; alias is a
 // romanised title, so "nanhe kadam" finds नन्हे कदम.
 //
@@ -144,15 +146,14 @@ async function collectionBook([cls, subject, id, title, alias]) {
     else if (tidy(unit.name)) missing.push(unitName(unit));
   }
   const language = subject === "English" ? "English" : "Hindi";
-  const cover = root.appIcon ? dikshaFile(root.appIcon) : "";
-  return { cls, subject, language, title, alias, cover, items, extras, source: id, missing, published: tidy(root.name) };
+  return { cls, subject, language, title, alias, items, extras, source: id, missing, published: tidy(root.name) };
 }
 
 async function singleBook([cls, subject, language, id, title, alias]) {
   const { result } = await getJson(`${DIKSHA_API}content/v1/read/${id}?fields=name,artifactUrl,appIcon,mimeType`);
   const content = result.content;
   if (!isPdf(content)) throw new Error(`${id} is not a PDF`);
-  return { cls, subject, language, title, alias, published: tidy(content.name), cover: content.appIcon ? dikshaFile(content.appIcon) : "", items: [["Whole book", dikshaFile(content.artifactUrl)]], extras: [], source: id, missing: [] };
+  return { cls, subject, language, title, alias, published: tidy(content.name), items: [["Whole book", dikshaFile(content.artifactUrl)]], extras: [], source: id, missing: [] };
 }
 
 // RBSE's "Books 2026-27" page (RBSE_LIST) names the Rajasthan-only books for Class 9 to 12.
@@ -241,7 +242,7 @@ const RBSE_BOOKS = [
 ];
 
 const rbseBooks = () => RBSE_BOOKS.map(([cls, subject, language, title, file]) => (
-  { cls, subject, language, title, alias: "", cover: "", items: [["Whole book", `rbse:books-2019/${file}`]], extras: [], source: "rbse", missing: [] }
+  { cls, subject, language, title, alias: "", items: [["Whole book", `rbse:books-2019/${file}`]], extras: [], source: "rbse", missing: [] }
 ));
 
 const SUBJECT_CODE = {
@@ -264,8 +265,12 @@ for (const spec of SINGLE) dikshaBooks.push(await singleBook(spec));
 const all = [...dikshaBooks, ...rbseBooks()];
 
 const taken = new Set();
+const missingCovers = [];
 const records = all.map((book) => {
-  const record = [codeFor(book, taken), book.cls, book.subject, book.language, book.title, book.cover, book.items, book.extras, book.source];
+  const code = codeFor(book, taken);
+  const cover = book.source === "rbse" ? "" : `assets/rajasthan/${code}.webp`;
+  if (cover && !fs.existsSync(path.join(ROOT, cover))) missingCovers.push(code);
+  const record = [code, book.cls, book.subject, book.language, book.title, cover, book.items, book.extras, book.source];
   if (book.alias) record.push(book.alias);
   return record;
 });
@@ -283,4 +288,5 @@ const data = {
 };
 const banner = `// Rajasthan shelf of the NCERT Library, written by tools/rajasthan-catalog.mjs from DIKSHA\n// (RSCERT, Class 1 to 8) and RBSE Ajmer's book list (Class 9 to 12). Read by js/ncert.js.\n`;
 fs.writeFileSync(OUT, `${banner}window.PF_RAJASTHAN = ${JSON.stringify(data)};\n`, "utf8");
+if (missingCovers.length) console.warn(`No cover yet for ${missingCovers.join(", ")}: run python tools/rajasthan-covers.py`);
 console.log(`Wrote ${path.relative(ROOT, OUT)}: ${records.length} books, ${(fs.statSync(OUT).size / 1024).toFixed(1)} KiB.`);

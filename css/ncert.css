@@ -28,11 +28,21 @@
 .nl-class:active, .nl-shelf:active, .nl-collection:active { transform: scale(.98); }
 
 .nl-shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem; }
-.nl-h2 + .nl-shelves { margin-top: 0; }
 .nl-shelf { display: flex; flex-direction: column; gap: .1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color 160ms ease, background 160ms ease; }
 .nl-shelf b { font-size: .98rem; font-weight: 600; }
 .nl-shelf small { color: var(--ink-soft); font-size: .84rem; }
 .nl-shelf:hover { border-color: var(--line-strong); background: var(--surface); }
+/* Rajasthan books: a highlighted tile across the shelf row, with a chip for each class range. */
+.nl-shelf-rj { position: relative; grid-column: 1 / -1; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; border-color: color-mix(in srgb, var(--saffron) 50%, var(--line)); background: color-mix(in srgb, var(--saffron) 6%, var(--paper)); }
+.nl-shelf-rj:hover { border-color: color-mix(in srgb, var(--saffron) 72%, var(--line)); background: color-mix(in srgb, var(--saffron) 10%, var(--paper)); }
+.nl-shelf-main { display: flex; flex-direction: column; gap: .1rem; color: inherit; text-decoration: none; }
+.nl-shelf-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.nl-shelf-main:focus-visible { outline: 0; }
+.nl-shelf-main:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nl-shelf-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .4rem; }
+.nl-shelf-chips a { display: inline-flex; align-items: center; min-height: 2.1rem; padding: .3rem .85rem; border: 1px solid color-mix(in srgb, var(--saffron) 45%, var(--line)); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; transition: background 160ms ease, border-color 160ms ease; }
+.nl-shelf-chips a:hover { border-color: color-mix(in srgb, var(--saffron) 75%, var(--line)); background: color-mix(in srgb, var(--saffron) 16%, var(--paper)); }
+.nl-shelf-chips a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .nl-collections { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .6rem; }
 .nl-collection { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .85rem; align-items: center; padding: .85rem 1rem .85rem .85rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color 160ms ease, background 160ms ease; }
@@ -85,8 +95,19 @@
 .nl-cover-sm .nl-cover-fallback b { font-size: .5rem; -webkit-line-clamp: 4; }
 .nl-cover-md { width: 100%; }
 .nl-badge { position: absolute; bottom: .45rem; left: .45rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: rgba(13, 14, 16, .78); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: .01em; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.nl-badge-end { left: auto; right: .45rem; display: inline-flex; align-items: center; gap: .25rem; }
-.nl-badge-end .ui-icon { width: .8rem; height: .8rem; }
+/* RBSE books: a drawn cover (RBSE publishes no images) that opens the PDF, and a Download button. */
+.nl-cover-made { display: flex; flex-direction: column; gap: .4rem; padding: .75rem .7rem .7rem 1rem; background: linear-gradient(165deg, hsl(var(--nl-hue, 150) 40% 40%), hsl(var(--nl-hue, 150) 46% 26%)); color: #fff; }
+.nl-cover-made::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .3rem; background: rgba(0, 0, 0, .2); }
+.nl-cover-made b { display: -webkit-box; overflow: hidden; margin: auto 0; font-size: 1rem; font-weight: 700; line-height: 1.22; text-wrap: balance; -webkit-box-orient: vertical; -webkit-line-clamp: 5; }
+.nl-cover-made small { font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .82; }
+.nl-cover-made .nl-badge { top: .5rem; right: .5rem; bottom: auto; left: auto; display: inline-flex; align-items: center; gap: .25rem; background: rgba(255, 255, 255, .94); color: #16181d; }
+.nl-cover-made .nl-badge .ui-icon { width: .8rem; height: .8rem; }
+.nl-cover-made.nl-cover-md b { font-size: 1.25rem; }
+.nl-book-wrap { display: flex; min-width: 0; flex-direction: column; gap: .55rem; }
+.nl-book-dl { display: inline-flex; align-self: flex-start; align-items: center; gap: .35rem; min-height: 2.1rem; padding: .3rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); font-size: .82rem; font-weight: 600; text-decoration: none; transition: border-color 160ms ease, background 160ms ease; }
+.nl-book-dl:hover { border-color: var(--line-strong); background: var(--surface); }
+.nl-book-dl:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.nl-book-dl .ui-icon { width: 1rem; height: 1rem; }
 
 /* ---------- Rows (other publications, named chapters) ---------- */
 .nl-rows { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); list-style: none; }
