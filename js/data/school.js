@@ -44,62 +44,63 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Sampark Foundation",
-       "desc": "Class 1–8 (Activity-Based) - Sampark Foundation YouTube channel with activity-based teaching for Class 1–8",
+       "title": "Sampark, Mission Gyan & Magnet Brains",
+       "desc": "Free school video courses and activity-based lessons for Class 1–5 - Sampark Foundation: activity-based teaching for Class 1–8 | Mission Gyan (Ekaksha): Class 1–5 video lessons | Magnet Brains: full KG–Class 5 courses and NCERT solutions",
        "resourceId": "sampark-foundation-1-1-3",
-       "links": [
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://youtube.com/@samparkdidi"
-         ]
-        },
-        {
-         "label": "App",
-         "urls": [
-          "https://play.google.com/store/apps/details?id=com.sf.app&hl=en_IN"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Magnet Brains",
-       "desc": "Free website with full video courses and NCERT solutions for Class 1–5\nFree Hindi YouTube channel with full video lessons from KG to Class 5\nFree app with full video courses from KG to Class 12 in Hindi medium",
-       "resourceId": "magnet-brains-1-1-4",
+       "symbol": "🏫",
        "links": [
         {
          "label": "Web",
+         "name": "Mission Gyan",
+         "tag": "School courses & portal",
+         "urls": [
+          "https://www.missiongyan.com/"
+         ]
+        },
+        {
+         "label": "Web",
+         "name": "Magnet Brains",
+         "tag": "Courses & NCERT · Class 1–5",
          "urls": [
           "https://www.magnetbrains.com/"
          ]
         },
         {
          "label": "YouTube",
+         "name": "Sampark Foundation",
+         "tag": "Activity-based · Class 1–8",
          "urls": [
-          "https://youtube.com/@magnetbrainseducation"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Ekaksha by Mission Gyan",
-       "desc": "Highly recommended free YouTube channel with Class 1–5 video lessons",
-       "resourceId": "ekaksha-by-mission-gyan-1-1-5",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://www.missiongyan.com/"
+          "https://youtube.com/@samparkdidi"
          ]
         },
         {
          "label": "YouTube",
+         "name": "Ekaksha Junior",
+         "tag": "Mission Gyan · Class 1–5",
          "urls": [
           "https://www.youtube.com/@ekakshajunior"
          ]
         },
         {
+         "label": "YouTube",
+         "name": "Magnet Brains",
+         "tag": "Hindi lessons · KG–Class 5",
+         "urls": [
+          "https://youtube.com/@magnetbrainseducation"
+         ]
+        },
+        {
          "label": "App",
+         "name": "Sampark Foundation",
+         "tag": "Activity-based learning",
+         "urls": [
+          "https://play.google.com/store/apps/details?id=com.sf.app&hl=en_IN"
+         ]
+        },
+        {
+         "label": "App",
+         "name": "Mission Gyan",
+         "tag": "School & exam prep",
          "urls": [
           "https://play.google.com/store/apps/details?id=com.mission.gyan&hl=en_IN"
          ]
@@ -452,53 +453,113 @@ window.PF_DATA.school = {
      "title": "",
      "items": [
       {
-       "title": "Magnet Brains",
-       "desc": "Free website with full video courses and NCERT solutions for Class 6-8",
+       "title": "Sampark, Mission Gyan & Magnet Brains",
+       "desc": "Free school courses, activity-based teaching and NCERT solutions for Class 6–8 - Sampark Foundation: activity-based lessons for Class 1–8 | Mission Gyan (Ekaksha): Hindi, English & CWSN lessons for Class 6–12 | Magnet Brains: full video courses and NCERT solutions",
+       "resourceId": "magnet-brains-2-1-1",
+       "symbol": "🏫",
        "links": [
         {
          "label": "Web",
+         "name": "Sampark Foundation",
+         "tag": "Activity-based · Class 1–8",
+         "urls": [
+          "https://samparkfoundation.org/"
+         ]
+        },
+        {
+         "label": "Web",
+         "name": "Mission Gyan",
+         "tag": "Class 6–12 & exam prep",
+         "urls": [
+          "https://www.missiongyan.com/"
+         ]
+        },
+        {
+         "label": "Web",
+         "name": "Magnet Brains",
+         "tag": "Courses & NCERT · Class 6–8",
          "urls": [
           "https://www.magnetbrains.com/"
          ]
         },
         {
          "label": "YouTube",
+         "name": "Sampark Didi",
+         "tag": "Activity-based · Class 1–8",
          "urls": [
-          "https://www.youtube.com/@MagnetBrainsEducation/search?query=CLASS%206",
-          "https://www.youtube.com/@MagnetBrainsEducation/search?query=CLASS%207",
+          "https://www.youtube.com/@samparkdidi/playlists"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Ekaksha (Mission Gyan)",
+         "tag": "Hindi medium · Class 6–12",
+         "urls": [
+          "https://www.youtube.com/@ekaksha8385"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Ekaksha English Medium",
+         "tag": "English · Class 6–12",
+         "urls": [
+          "https://www.youtube.com/@ekakshaenglishmedium/playlists"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Ekaksha CWSN",
+         "tag": "Inclusive & sign language",
+         "urls": [
+          "https://www.youtube.com/@ekakshacwsn9221/playlists"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Magnet Brains",
+         "tag": "Class 6 lessons",
+         "urls": [
+          "https://www.youtube.com/@MagnetBrainsEducation/search?query=CLASS%206"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Magnet Brains",
+         "tag": "Class 7 lessons",
+         "urls": [
+          "https://www.youtube.com/@MagnetBrainsEducation/search?query=CLASS%207"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Magnet Brains",
+         "tag": "Class 8 lessons",
+         "urls": [
           "https://www.youtube.com/@MagnetBrainsEducation/search?query=CLASS%208"
          ]
         },
         {
          "label": "App",
+         "name": "Sampark Foundation",
+         "tag": "Activity-based learning",
          "urls": [
-          "https://play.google.com/store/apps/details?id=com.magnet.magnetbrains"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Mission Gyan",
-       "desc": "Free learning platform with Class 6–12 content and competitive exam resources",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://www.missiongyan.com/"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://www.youtube.com/@ekaksha8385",
-          "https://www.youtube.com/@ekakshaenglishmedium/playlists",
-          "https://www.youtube.com/@ekakshacwsn9221/playlists"
+          "https://play.google.com/store/apps/details?id=com.sf.app"
          ]
         },
         {
          "label": "App",
+         "name": "Mission Gyan",
+         "tag": "Class 6–12 & exam prep",
          "urls": [
           "https://play.google.com/store/apps/details?id=com.mission.gyan"
+         ]
+        },
+        {
+         "label": "App",
+         "name": "Magnet Brains",
+         "tag": "Video courses · KG–12",
+         "urls": [
+          "https://play.google.com/store/apps/details?id=com.magnet.magnetbrains"
          ]
         }
        ]
@@ -533,6 +594,7 @@ window.PF_DATA.school = {
        "title": "Arvind Gupta Toys from Trash",
        "featured": true,
        "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
+       "resourceId": "arvind-gupta-toys-from-trash-2-1-4",
        "links": [
         {
          "label": "Open online",
@@ -551,6 +613,7 @@ window.PF_DATA.school = {
       {
        "title": "LearnoHub",
        "desc": "Free Videos + NCERT Solutions + Online Tests - Free video lessons and NCERT solutions for all school and UG students",
+       "resourceId": "learnohub-2-1-5",
        "links": [
         {
          "label": "Web",
@@ -575,6 +638,7 @@ window.PF_DATA.school = {
       {
        "title": "PM eVIDYA NCERT Channel",
        "desc": "NCERT's PM eVIDYA YouTube channel with free chapter-wise school video lessons",
+       "resourceId": "pm-evidya-ncert-channel-2-1-6",
        "links": [
         {
          "label": "YouTube",
@@ -590,6 +654,7 @@ window.PF_DATA.school = {
       {
        "title": "Khan Academy Hindi",
        "desc": "Class 6–8 NCERT - Free NCERT-aligned Math and Science lessons in Hindi for Class 6–8",
+       "resourceId": "khan-academy-hindi-2-1-7",
        "links": [
         {
          "label": "YouTube",
@@ -602,6 +667,7 @@ window.PF_DATA.school = {
       {
        "title": "Peekaboo Kidz",
        "desc": "Science & GK Animated - Animated science and GK video channel popular among middle school students",
+       "resourceId": "peekaboo-kidz-2-1-8",
        "links": [
         {
          "label": "YouTube",
@@ -614,6 +680,7 @@ window.PF_DATA.school = {
       {
        "title": "Purnima Bharat",
        "desc": "Hindi education YouTube channel for primary and middle school students",
+       "resourceId": "purnima-bharat-2-1-9",
        "links": [
         {
          "label": "YouTube",
@@ -626,6 +693,7 @@ window.PF_DATA.school = {
       {
        "title": "It's AumSum Time",
        "desc": "Animated Science Class 6-8 - Animated science explanation videos for Class 6-8 on YouTube",
+       "resourceId": "it-s-aumsum-time-2-1-10",
        "links": [
         {
          "label": "YouTube",
@@ -638,6 +706,7 @@ window.PF_DATA.school = {
       {
        "title": "Bodhaguru",
        "desc": "Concept Videos, GK, History, Science - YouTube channel with concept videos on GK, History and Science for students",
+       "resourceId": "bodhaguru-2-1-11",
        "links": [
         {
          "label": "YouTube",
@@ -648,32 +717,9 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Sampark Foundation",
-       "desc": "Sampark Foundation YouTube channel with activity-based teaching for Class 1–8",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://samparkfoundation.org/"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://www.youtube.com/@samparkdidi/playlists"
-         ]
-        },
-        {
-         "label": "App",
-         "urls": [
-          "https://play.google.com/store/apps/details?id=com.sf.app"
-         ]
-        }
-       ]
-      },
-      {
        "title": "CCE Guru",
        "desc": "Free School App - Free school study app with video lessons and practice tests for school students",
+       "resourceId": "cce-guru-2-1-13",
        "links": [
         {
          "label": "App",
@@ -686,6 +732,7 @@ window.PF_DATA.school = {
       {
        "title": "Tiwari Academy",
        "desc": "Class 6–8 Free NCERT Solutions + PDFs - Free NCERT solutions and printable worksheets for Class 6–8 students",
+       "resourceId": "tiwari-academy-2-1-14",
        "links": [
         {
          "label": "Web",
@@ -698,6 +745,7 @@ window.PF_DATA.school = {
       {
        "title": "Scratch MIT",
        "desc": "Coding + Creativity (Class 6+) - MIT's free platform to create interactive stories, games and animations with code",
+       "resourceId": "scratch-mit-2-1-15",
        "links": [
         {
          "label": "Web",
@@ -710,6 +758,7 @@ window.PF_DATA.school = {
       {
        "title": "Antriksh Jigyasa",
        "desc": "ISRO's active learning virtual platform offering self-paced online courses on space science, technology, and its applications.",
+       "resourceId": "antriksh-jigyasa-2-1-16",
        "links": [
         {
          "label": "Web",
@@ -728,6 +777,7 @@ window.PF_DATA.school = {
       {
        "title": "NASA App",
        "desc": "Space & Science Curiosity (Class 4–5+) - NASA's official app with space photos, news and science for curious kids",
+       "resourceId": "nasa-app-2-1-17",
        "links": [
         {
          "label": "App",
@@ -740,6 +790,7 @@ window.PF_DATA.school = {
       {
        "title": "CBSE Academic",
        "desc": "Sample Papers, Syllabus, Question Banks - Official CBSE website with sample papers, syllabus and question banks",
+       "resourceId": "cbse-academic-2-1-18",
        "links": [
         {
          "label": "Web",
@@ -753,6 +804,7 @@ window.PF_DATA.school = {
       {
        "title": "DIKSHA",
        "desc": "India's largest govt platform with free textbooks, videos and courses for all classes",
+       "resourceId": "diksha-2-1-19",
        "links": [
         {
          "label": "Web",
@@ -825,23 +877,63 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Magnet Brains",
-       "desc": "Free website with full video courses and NCERT solutions for Class 1–12",
+       "title": "Magnet Brains & Mission Gyan",
+       "desc": "Free video courses, NCERT solutions and board/exam lessons for Class 9–12 - Magnet Brains: full video courses and NCERT solutions | Mission Gyan (Ekaksha): Class 6–12, RBSE Class 11–12 and competitive exam prep",
+       "resourceId": "magnet-brains-3-1-4",
+       "symbol": "🏫",
        "links": [
         {
          "label": "Web",
+         "name": "Magnet Brains",
+         "tag": "Courses & NCERT · Class 1–12",
          "urls": [
           "https://www.magnetbrains.com/"
          ]
         },
         {
+         "label": "Web",
+         "name": "Mission Gyan",
+         "tag": "Class 6–12 & exam prep",
+         "urls": [
+          "https://www.missiongyan.com/Default.aspx"
+         ]
+        },
+        {
          "label": "YouTube",
+         "name": "Magnet Brains",
+         "tag": "Full playlists · Class 9–12",
          "urls": [
           "https://www.youtube.com/@MagnetBrainsEducation/playlists"
          ]
         },
         {
+         "label": "YouTube",
+         "name": "RBSE Class 11–12",
+         "tag": "Mission Gyan · Board courses",
+         "urls": [
+          "https://www.youtube.com/@rbseclass11-12"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Ekaksha (Mission Gyan)",
+         "tag": "Courses · Class 6–12",
+         "urls": [
+          "https://www.youtube.com/@ekaksha8385/courses"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "name": "Search Ekaksha",
+         "tag": "YouTube channel results",
+         "urls": [
+          "https://www.youtube.com/results?search_query=ekaksha&sp=EgIQAg%3D%3D"
+         ]
+        },
+        {
          "label": "App",
+         "name": "Magnet Brains",
+         "tag": "Video courses · KG–12",
          "urls": [
           "https://play.google.com/store/apps/details?id=com.magnet.magnetbrains"
          ]
@@ -849,28 +941,9 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Mission Gyan",
-       "desc": "Class 6–12 + NEET + Competition Free - Free platform with Class 6–12 lessons and competitive exam preparation",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://www.missiongyan.com/Default.aspx"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://www.youtube.com/@rbseclass11-12",
-          "https://www.youtube.com/@ekaksha8385/courses",
-          "https://www.youtube.com/results?search_query=ekaksha&sp=EgIQAg%3D%3D"
-         ]
-        }
-       ]
-      },
-      {
        "title": "Theory of Physics",
        "desc": "Physics experiments, concepts and learning materials",
+       "resourceId": "theory-of-physics-3-1-6",
        "links": [
         {
          "label": "Web",
@@ -895,6 +968,7 @@ window.PF_DATA.school = {
       {
        "title": "Veritasium",
        "desc": "World's best Science and engineering videos",
+       "resourceId": "veritasium-3-1-7",
        "links": [
         {
          "label": "Web",
@@ -913,6 +987,7 @@ window.PF_DATA.school = {
       {
        "title": "Vsauce",
        "desc": "Educational videos on science and philosophy",
+       "resourceId": "vsauce-3-1-8",
        "links": [
         {
          "label": "Web",
@@ -932,6 +1007,7 @@ window.PF_DATA.school = {
       {
        "title": "Alif Laila",
        "desc": "",
+       "resourceId": "alif-laila-3-1-9",
        "links": [
         {
          "label": "Web",
@@ -944,6 +1020,7 @@ window.PF_DATA.school = {
       {
        "title": "Science and Fun",
        "desc": "Fun science experiments and educational videos",
+       "resourceId": "science-and-fun-3-1-10",
        "links": [
         {
          "label": "YouTube",
@@ -956,6 +1033,7 @@ window.PF_DATA.school = {
       {
        "title": "Maths Unplugged",
        "desc": "Educational YouTube channel for Mathematics",
+       "resourceId": "maths-unplugged-3-1-11",
        "links": [
         {
          "label": "YouTube",
@@ -968,6 +1046,7 @@ window.PF_DATA.school = {
       {
        "title": "Mathsmerizing",
        "desc": "Mathematics educational videos",
+       "resourceId": "mathsmerizing-3-1-12",
        "links": [
         {
          "label": "YouTube",
@@ -980,6 +1059,7 @@ window.PF_DATA.school = {
       {
        "title": "Science Is Dope",
        "desc": "Science education and critical thinking videos",
+       "resourceId": "science-is-dope-3-1-13",
        "links": [
         {
          "label": "YouTube",
@@ -992,6 +1072,7 @@ window.PF_DATA.school = {
       {
        "title": "MindYourDecisions",
        "desc": "Math puzzles and problems",
+       "resourceId": "mindyourdecisions-3-1-14",
        "links": [
         {
          "label": "YouTube",
@@ -1004,6 +1085,7 @@ window.PF_DATA.school = {
       {
        "title": "Next Toppers",
        "desc": "Class 9–12 CBSE Preparation - Educational platform for Class 9–12 students by Prashant Kirad, Shobhit Nirwan, and Digraj Singh Rajput",
+       "resourceId": "next-toppers-3-1-15",
        "links": [
         {
          "label": "Web",
@@ -1022,6 +1104,7 @@ window.PF_DATA.school = {
       {
        "title": "NEET by MissionGyan",
        "desc": "NEET Exams Channel",
+       "resourceId": "neet-by-missiongyan-3-1-16",
        "links": [
         {
          "label": "YouTube",
@@ -1034,6 +1117,7 @@ window.PF_DATA.school = {
       {
        "title": "JEE & NEET English Medium",
        "desc": "English medium playlists for JEE & NEET preparation",
+       "resourceId": "jee-neet-english-medium-3-1-17",
        "links": [
         {
          "label": "YouTube",
@@ -1051,6 +1135,7 @@ window.PF_DATA.school = {
       {
        "title": "JEE & NEET Hindi Medium",
        "desc": "Hindi medium playlists for JEE & NEET preparation",
+       "resourceId": "jee-neet-hindi-medium-3-1-18",
        "links": [
         {
          "label": "YouTube",
@@ -1066,6 +1151,7 @@ window.PF_DATA.school = {
       {
        "title": "SATHEE Free JEE/NEET Portal",
        "desc": "Free JEE and NEET preparation portal by IIT Kanpur — Govt initiative",
+       "resourceId": "sathee-free-jee-neet-portal-3-1-19",
        "links": [
         {
          "label": "Web",
@@ -1078,6 +1164,7 @@ window.PF_DATA.school = {
       {
        "title": "PM eVIDYA",
        "desc": "Free DTH + Digital Content Class 9–12 - Free govt TV channels and digital content for Class 9–12 board preparation",
+       "resourceId": "pm-evidya-3-1-20",
        "links": [
         {
          "label": "Web",
@@ -1099,6 +1186,7 @@ window.PF_DATA.school = {
       {
        "title": "CBSE Academic",
        "desc": "Sample Papers, PYQs, Syllabus Class 9–12 - Official CBSE website with previous year papers and syllabus for Class 9–12",
+       "resourceId": "cbse-academic-3-1-21",
        "links": [
         {
          "label": "Web",
@@ -1112,6 +1200,7 @@ window.PF_DATA.school = {
       {
        "title": "LearnoHub",
        "desc": "Class 9–12 Science & Maths - 5000+ free videos, Roshni Mukherjee — Governor of India Award Winner",
+       "resourceId": "learnohub-3-1-22",
        "links": [
         {
          "label": "Web",
@@ -1138,6 +1227,7 @@ window.PF_DATA.school = {
       {
        "title": "Apni Kaksha (Aman Dhattarwal)",
        "desc": "Class 11–12 + JEE - Free YouTube channel for Class 11–12 and JEE preparation with quality content",
+       "resourceId": "apni-kaksha-aman-dhattarwal-3-1-23",
        "links": [
         {
          "label": "YouTube",
@@ -1151,6 +1241,7 @@ window.PF_DATA.school = {
       {
        "title": "Bodhaguru",
        "desc": "Concept Videos, History, Science - Animated YouTube channel with concept videos on History, Science and GK",
+       "resourceId": "bodhaguru-3-1-24",
        "links": [
         {
          "label": "YouTube",
@@ -1164,6 +1255,7 @@ window.PF_DATA.school = {
        "title": "Arvind Gupta Toys from Trash",
        "featured": true,
        "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
+       "resourceId": "arvind-gupta-toys-from-trash-3-1-25",
        "links": [
         {
          "label": "Open online",
@@ -1182,6 +1274,7 @@ window.PF_DATA.school = {
       {
        "title": "Purnima Bharat",
        "desc": "Hindi education YouTube channel for primary and middle school students",
+       "resourceId": "purnima-bharat-3-1-26",
        "links": [
         {
          "label": "YouTube",
@@ -1194,6 +1287,7 @@ window.PF_DATA.school = {
       {
        "title": "Khan Academy App",
        "desc": "NCERT Aligned - Free app with NCERT-aligned lessons for Class 9–12 in simple language",
+       "resourceId": "khan-academy-app-3-1-27",
        "links": [
         {
          "label": "Web",
@@ -1218,6 +1312,7 @@ window.PF_DATA.school = {
       {
        "title": "Tiwari Academy",
        "desc": "Class 9–12 Free NCERT Solutions - Free NCERT solutions, notes and worksheets for Class 9–12 by Tiwari Academy",
+       "resourceId": "tiwari-academy-3-1-28",
        "links": [
         {
          "label": "Web",
@@ -1230,6 +1325,7 @@ window.PF_DATA.school = {
       {
        "title": "Vedantu",
        "desc": "Free NCERT Solutions + Crash Courses Class 9–12 - Free NCERT solutions and crash course videos for Class 9–12 students",
+       "resourceId": "vedantu-3-1-29",
        "links": [
         {
          "label": "Web",
@@ -1242,6 +1338,7 @@ window.PF_DATA.school = {
       {
        "title": "Manodarpan",
        "desc": "Student Mental Health During Board Exam Pressure - Govt helpline and resources for student mental health during board exams",
+       "resourceId": "manodarpan-3-1-30",
        "links": [
         {
          "label": "Web",
@@ -1254,6 +1351,7 @@ window.PF_DATA.school = {
       {
        "title": "DIKSHA",
        "desc": "Class 9–12 NCERT + CBSE Resources (Direct Filter) - DIKSHA platform with Class 9–12 NCERT and CBSE content filtered for easy access",
+       "resourceId": "diksha-3-1-31",
        "links": [
         {
          "label": "Web",

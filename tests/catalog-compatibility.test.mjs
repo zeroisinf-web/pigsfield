@@ -58,7 +58,7 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
 
   assert.equal(teacherTraining.resourceIdSection, 1);
   assert.equal(vocational.resourceIdSection, 2);
-  assert.ok(groupedItemCount(data.school) >= 155);
+  assert.ok(groupedItemCount(data.school) >= 152);
   // 23 since the misfiled duplicate of Rajasthan Sampark was merged into /rights/.
   assert.ok(groupedItemCount(data.teach) >= 23);
 
@@ -82,7 +82,10 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
   // card of its own (+1, id purnima-bharat-nursery).
   // 2026-12-08: the NCERT card became the featured NCERT Library card (same id), and RSCERT
   // with e-Jaadui Pitara moved to a card of their own (+1, id rscert-ejaadui-pitara-1-1-1).
-  assert.equal(checked, 278, "every resource that has a page of its own must keep its id");
+  // 2026-12-08: Sampark, Mission Gyan and Magnet Brains merged into one card on Nursery–5 (-2)
+  // and Class 6–8 (-2), and Magnet Brains & Mission Gyan merged on Class 9–12 (-1); remaining
+  // cards pin their old ids.
+  assert.equal(checked, 273, "every resource that has a page of its own must keep its id");
 });
 
 test("every topic card shares a link to its own anchor", () => {
