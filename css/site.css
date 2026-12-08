@@ -769,8 +769,13 @@ body[data-page="watch"] {
   .header-actions .menu-toggle { display: none; }
   /* On phones the two floating actions shrink to icons; their names stay for assistive tech. */
   .support-action.support-pair { padding: 0; }
-  .support-pair button, .support-pair a { width: 2.6rem; min-height: 2.6rem; justify-content: center; padding: 0; font-size: 0; }
-  .support-pair .ui-icon, .support-action .ui-icon, .ai-dock-mark .ui-icon { width: 1.1rem; height: 1.1rem; }
+  /* No gap: the hidden label would otherwise push the icon off centre. */
+  .support-pair button, .support-pair a { width: 2.6rem; min-height: 2.6rem; justify-content: center; gap: 0; padding: 0; font-size: 0; }
+  .support-pair .ui-icon, .support-action .ui-icon { width: 1.15rem; height: 1.15rem; transform: translateY(-.04rem); }
+  /* The sparkle fills less of its box than the gift does, so it is drawn larger to look the same
+     size; both glyphs sit a little off their box's middle, so each is nudged back to centre. */
+  .ai-dock-mark { min-width: 0; height: auto; }
+  .ai-dock-mark .ui-icon { width: 1.4rem; height: 1.4rem; transform: translateY(.075rem); }
 }
 
 /* ---------- Responsive ---------- */
@@ -838,14 +843,16 @@ body[data-page="watch"] {
   .page-hero { padding-top: 1rem; }
   .page-hero h1 { font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.15; }
   .page-hero .lede { font-size: .95rem; }
-  .home-stage { padding: .25rem 0 calc(var(--tabbar-h) + 3rem); }
-  .home-hero { padding: .6rem 0 1rem; }
-  .hero-stack { gap: .55rem; }
-  .home-hero h1 { font-size: clamp(1.75rem, 8vw, 2.25rem); line-height: 1.05; }
+  /* The six pillars sit one below another and all of them end above the floating
+     AI Studio and Donate buttons, which ride just over the tab bar. */
+  .home-stage { padding: .75rem 0 calc(var(--tabbar-h) + 4.3rem + env(safe-area-inset-bottom, 0px)); }
+  .home-hero { padding: 0 0 1.1rem; }
+  .hero-stack { gap: .6rem; }
+  .home-hero h1 { font-size: clamp(1.85rem, 8.6vw, 2.35rem); line-height: 1.05; }
   .hero-stack .eyebrow { padding: .15rem .65rem; font-size: .74rem; }
-  .hero-lede { font-size: .92rem; line-height: 1.38; }
-  .hero-guide { margin-top: .05rem; padding: .2rem .8rem .2rem .2rem; gap: .5rem; font-size: .84rem; }
-  .hero-guide-mark { width: 1.75rem; height: 1.75rem; }
+  .hero-lede { max-width: 30rem; font-size: .94rem; line-height: 1.4; }
+  .hero-guide { margin-top: .1rem; padding: .2rem .85rem .2rem .2rem; gap: .5rem; font-size: .86rem; }
+  .hero-guide-mark { width: 1.8rem; height: 1.8rem; }
   .hero-guide small { display: none; }
   .info-page h1 { font-size: clamp(1.7rem, 7.5vw, 2.1rem); }
   .info-lede { margin-bottom: 1.5rem; font-size: 1rem; }
@@ -854,13 +861,13 @@ body[data-page="watch"] {
   .section.band { padding-top: 0; }
   .band-head { margin-bottom: .55rem; }
   .band-head h2 { font-size: .95rem; }
-  .path-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-  .path-card { grid-template-columns: 2.15rem minmax(0, 1fr); gap: .35rem .55rem; padding: .6rem; }
-  .path-art { width: 2.15rem; height: 2.15rem; border-radius: .5rem; }
-  .path-body { display: contents; }
-  .path-card h3 { font-size: .9rem; line-height: 1.2; }
-  .path-card p { grid-column: 1 / -1; font-size: .76rem; line-height: 1.3; }
-  .path-meta { display: none; }
+  .path-grid { grid-template-columns: 1fr; gap: .4rem; }
+  .path-card { grid-template-columns: 2.75rem minmax(0, 1fr); gap: .8rem; padding: .5rem 2.4rem .5rem .5rem; }
+  .path-art { width: 2.75rem; height: 2.75rem; border-radius: .65rem; }
+  .path-body { gap: 0; }
+  .path-card h3 { font-size: 1rem; line-height: 1.25; }
+  .path-card p { font-size: .84rem; line-height: 1.35; -webkit-line-clamp: 1; }
+  .path-meta { right: .9rem; }
   .mission-band { padding: 1.25rem; }
   .mission-band h2 { font-size: 1.2rem; }
   .mission-band p { font-size: .92rem; }
@@ -902,6 +909,38 @@ body[data-page="watch"] {
   .footer-bottom { display: grid; gap: .25rem; margin-top: 2rem; font-size: .78rem; }
   .support-dock-left { left: max(.6rem, env(safe-area-inset-left, 0px)); }
   .support-dock-right { right: max(.6rem, env(safe-area-inset-right, 0px)); }
+}
+/* Shorter phone screens (browser bars included) keep the same one-below-another list,
+   only tighter, so all six pillars still show before any scrolling. */
+@media (max-width: 36rem) and (max-height: 53.1rem) {
+  .home-stage { padding-top: .5rem; }
+  .home-hero { padding-bottom: .85rem; }
+  .hero-stack { gap: .5rem; }
+  .home-hero h1 { font-size: clamp(1.7rem, 7.8vw, 2.1rem); }
+  .path-grid { gap: .35rem; }
+  .path-card { grid-template-columns: 2.4rem minmax(0, 1fr); gap: .7rem; padding: .4rem 2.1rem .4rem .45rem; }
+  .path-art { width: 2.4rem; height: 2.4rem; border-radius: .55rem; }
+  .path-card h3 { font-size: .96rem; line-height: 1.2; }
+  .path-card p { font-size: .8rem; line-height: 1.3; }
+  .path-meta { right: .8rem; }
+}
+@media (max-width: 36rem) and (max-height: 48.1rem) {
+  .hero-lede { display: none; }
+}
+@media (max-width: 36rem) and (max-height: 44.4rem) {
+  .hero-stack { gap: .45rem; }
+  .home-hero { padding-bottom: .7rem; }
+  .home-hero h1 { font-size: clamp(1.65rem, 7.6vw, 2rem); }
+  .band-head { margin: 0; }
+  .band-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .path-card { grid-template-columns: 2.2rem minmax(0, 1fr); padding: .32rem 2.1rem .32rem .4rem; }
+  .path-art { width: 2.2rem; height: 2.2rem; border-radius: .5rem; }
+}
+@media (max-width: 36rem) and (max-height: 40.7rem) {
+  .hero-stack .eyebrow, .path-card p { display: none; }
+  .path-grid { gap: .3rem; }
+  .path-card { grid-template-columns: 1.9rem minmax(0, 1fr); gap: .65rem; padding: .3rem 2.1rem .3rem .4rem; }
+  .path-art { width: 1.9rem; height: 1.9rem; border-radius: .45rem; }
 }
 @media (max-width: 23rem) {
   .header-inner { grid-template-columns: auto minmax(0, 1fr); gap: .4rem; }
