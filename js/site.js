@@ -25,6 +25,7 @@
     exams: "exams/",
     watch: "watch/",
     rights: "rights/",
+    ncert: "ncert/",
     ai: "ai/",
     about: "about/",
     editorial: "editorial/",
@@ -34,12 +35,13 @@
   };
 
   const dataScripts = {
-    school: "js/data/school.js?v=8f12b1578908",
-    teach: "js/data/teach.js?v=95cc00147d76",
+    school: "js/data/school.js?v=90b116ccf70c",
+    teach: "js/data/teach.js?v=ba0ee06e1d0e",
     tools: "js/data/tools.js?v=78e7d4748c46",
-    exams: "js/data/exams.js?v=114c9f2cfdd8",
+    exams: "js/data/exams.js?v=a225a71ed368",
     pigbang: "js/data/pigbang.js?v=9395c3e9ca34",
-    govt: "js/data/govt.js?v=05e292fad015"
+    govt: "js/data/govt.js?v=05e292fad015",
+    ncert: "js/data/ncert.js?v=6c65c96851fa"
   };
 
   const dataPages = {
@@ -565,7 +567,7 @@
             <input id="global-search-input" type="search" autocomplete="off" placeholder="Try “NCERT physics”, “UPSC”, “RTI” or “coding”">
             <button class="button small" type="submit">Search</button>
           </form>
-          <div class="search-status" id="global-search-status">Search 880+ curated entries across every Pigsfield path.</div>
+          <div class="search-status" id="global-search-status">Search curated resources and NCERT books across every Pigsfield path.</div>
           <div class="global-results" id="global-search-results"></div>
         </div>
       </dialog>
@@ -788,6 +790,10 @@
   PF.openAIStudio = openAIStudio;
 
   function loadData(key) {
+    if (key === "ncert") {
+      if (window.PF_NCERT) return Promise.resolve(window.PF_NCERT);
+      return loadScript(dataScripts.ncert).then(() => window.PF_NCERT);
+    }
     window.PF_DATA = window.PF_DATA || {};
     if (window.PF_DATA[key]) return Promise.resolve(window.PF_DATA[key]);
     return loadScript(dataScripts[key]).then(() => window.PF_DATA[key]);
@@ -846,6 +852,68 @@
     return entries;
   }
 
+  const NCERT_ALIASES = {
+    Mathematics: "maths math ganit",
+    Science: "vigyan",
+    "Social Science": "sst social samajik history geography civics",
+    "The World Around Us": "evs environmental",
+    "Political Science": "polity civics",
+    Accountancy: "accounts"
+  };
+
+  function ncertSearchEntries(data) {
+    const entries = [];
+    const seen = new Set();
+    const shelves = data.shelves || {};
+    const subjects = data.subjects || [];
+    const languages = data.languages || [];
+    const base = PF.path("ncert");
+
+    for (const shelf of ["textbooks", "vocational", "r3"]) {
+      for (const record of shelves[shelf] || []) {
+        const [code, cls, subjectIndex, languageIndex, title] = record;
+        if (seen.has(code)) continue;
+        seen.add(code);
+        const subject = subjects[subjectIndex] || "";
+        const language = languages[languageIndex] || "";
+        const clsLabel = cls >= 1 && cls <= 12 ? `Class ${cls}` : cls === 13 ? "Class 11–12" : "Special";
+        const where = shelf === "vocational" ? "shelf=vocational" : shelf === "r3" ? "shelf=r3" : cls >= 1 && cls <= 12 ? `class=${cls}` : cls === 13 ? "class=11-12" : "class=all";
+        const shelfNote = shelf === "vocational" ? " · Vocational" : shelf === "r3" ? " · Third language" : "";
+        const displayTitle = language === "Hindi" || language === "English" ? `${title} · ${clsLabel}` : `${title} · ${clsLabel} · ${language}`;
+        entries.push({
+          title: displayTitle,
+          description: `${subject} · ${language}${shelfNote}`,
+          section: "NCERT Library",
+          url: `${base}?${where}&book=${encodeURIComponent(code)}`,
+          haystack: `ncert ${title} ${clsLabel} ${cls === 13 ? "class 11 class 12" : ""} ${subject} ${NCERT_ALIASES[subject] || ""} ${language} ${code} ${shelf}`.toLowerCase()
+        });
+      }
+    }
+
+    for (const collection of data.collections || []) {
+      const groups = collection.groups || [];
+      const itemTitles = groups.map(() => []);
+      for (const item of collection.items || []) itemTitles[item[0]]?.push(item[1]);
+      entries.push({
+        title: collection.name,
+        description: collection.blurb || "NCERT collection",
+        section: "NCERT Library",
+        url: `${base}?collection=${encodeURIComponent(collection.id)}`,
+        haystack: `ncert ${collection.name} ${collection.blurb || ""} ${groups.join(" ")}`.toLowerCase()
+      });
+      groups.forEach((group, groupIndex) => {
+        entries.push({
+          title: `${group} · ${collection.name}`,
+          description: collection.name,
+          section: "NCERT Library",
+          url: `${base}?collection=${encodeURIComponent(collection.id)}&section=${encodeURIComponent(group)}`,
+          haystack: `ncert ${group} ${collection.name} ${(itemTitles[groupIndex] || []).join(" ")}`.toLowerCase()
+        });
+      });
+    }
+    return entries;
+  }
+
   async function ensureSearchIndex() {
     if (searchIndex) return searchIndex;
     const keys = Object.keys(dataScripts);
@@ -856,6 +924,7 @@
       if (!data) return;
       if (key === "pigbang") searchIndex.push(...watchSearchEntries(data));
       else if (key === "exams") searchIndex.push(...examSearchEntries(data));
+      else if (key === "ncert") searchIndex.push(...ncertSearchEntries(data));
       else searchIndex.push(...genericSearchEntries(key, data));
     });
     return searchIndex;
@@ -904,7 +973,7 @@
     const status = qs("#global-search-status");
     const target = qs("#global-search-results");
     if (!query.trim()) {
-      status.textContent = "Search 880+ curated entries across every Pigsfield path.";
+      status.textContent = "Search curated resources and NCERT books across every Pigsfield path.";
       target.innerHTML = "";
       return;
     }

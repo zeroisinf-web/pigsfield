@@ -87,6 +87,17 @@
         "limit": 120,
         "period": 60
       }
+    },
+    {
+      // The NCERT Library paints up to 96 covers a screen and a chapter is one request,
+      // so 300/minute is far above any reader. It bounds what one address can make the
+      // Worker fetch from ncert.nic.in; Cloudflare's cache answers repeat files.
+      "name": "NCERT_IP_RATE_LIMITER",
+      "namespace_id": "2026120801",
+      "simple": {
+        "limit": 300,
+        "period": 60
+      }
     }
   ],
   "compatibility_flags": [

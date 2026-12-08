@@ -1,5 +1,6 @@
 import { handleAccountRoute } from "./account-routes.mjs";
 import { handleModelRankings } from "./model-rankings.mjs";
+import { handleNcert } from "./ncert.mjs";
 import { handlePoster } from "./poster.mjs";
 // Every model here is served by the Cloudflare Workers AI binding, which is what makes the
 // studio's promise true regardless of which one is picked: no visitor account, no additional
@@ -677,6 +678,8 @@ export default {
     if (url.pathname === "/api/visitors") return handleVisitors(request, env);
     // Same-origin cover art for the catalog. See worker/poster.mjs for why it exists.
     if (url.pathname === "/api/poster") return handlePoster(request, env, url);
+    // NCERT chapters and covers for the /ncert/ reader. See worker/ncert.mjs.
+    if (url.pathname === "/api/ncert") return handleNcert(request, env, url);
     // Optional sign-in. Answers a clear "not enabled" when no D1 database is bound, so a
     // deployment without accounts behaves exactly as it did before.
     if (url.pathname.startsWith("/api/auth/") || url.pathname === "/api/saved") {

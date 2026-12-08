@@ -28,10 +28,14 @@
     const escapeHtml = PF.escapeHtml;
     const list = (value) => Array.isArray(value) ? value : [];
 
+    const isInternalUrl = (value) => typeof value === "string" && /^\/(?!\/)/.test(value.trim());
+
     function cleanUrl(value) {
       if (typeof value !== "string") return "";
+      const trimmed = value.trim();
+      if (isInternalUrl(trimmed)) return trimmed;
       try {
-        const url = new URL(value);
+        const url = new URL(trimmed);
         if (url.protocol !== "https:" && url.protocol !== "http:") return "";
         Array.from(url.searchParams.keys()).forEach((key) => {
           if (/^utm_/i.test(key)) url.searchParams.delete(key);
@@ -74,6 +78,11 @@
     // `shown` replaces the visible text only; the accessible name and player title keep
     // the full label, so a link under a "Marathon" column can read just "YouTube".
     function linkButtonFromClean(url, label, shown) {
+      if (isInternalUrl(url)) {
+        const text = shown || label || "Open";
+        const sourceLink = `<a class="link-button source-internal source-brand-document" href="${escapeHtml(url)}" aria-label="${escapeHtml(`Open ${text}`)}">${sourceMark(url, "document")}<span class="source-label">${escapeHtml(text)}</span></a>`;
+        return `<span class="source-link-pair">${sourceLink}</span>`;
+      }
       const playable = isYouTubePlayable(url);
       const title = label || sourceName(url);
       const action = playable ? "Play" : "Open";
@@ -87,9 +96,13 @@
 
     function linkRow(urls, label) {
       const links = list(urls).map((url) => {
+        if (url && typeof url === "object") {
+          const clean = cleanUrl(url.url);
+          return clean ? linkButtonFromClean(clean, url.label || label) : "";
+        }
         const clean = cleanUrl(url);
         const source = clean ? sourceName(clean) : "";
-        return clean ? linkButtonFromClean(clean, `${label}${source ? ` · ${source}` : ""}`, source) : "";
+        return clean ? linkButtonFromClean(clean, `${label}${source ? ` · ${source}` : ""}`, source || label) : "";
       }).filter(Boolean);
       return links.length ? `<div class="exam-link-row">${links.join("")}</div>` : "";
     }
@@ -124,6 +137,11 @@
 
     function renderRoadmap() {
       const roadmap = data.roadmap || {};
+      const callout = roadmap.callout;
+      const calloutLinks = callout ? officialRow(callout.links) : "";
+      const calloutMarkup = callout
+        ? `<article class="syllabus-item exam-callout" data-featured><span class="topic-item-badge">Featured</span><div class="topic-item-head"><span class="topic-symbol" aria-hidden="true">📚</span><h3>${escapeHtml(callout.title || "NCERT Library")}</h3></div>${callout.text ? `<p>${escapeHtml(callout.text)}</p>` : ""}${calloutLinks}</article>`
+        : "";
       const note = roadmap.note || {};
       const noteLinks = linkRow(note.urls, "Textbook source");
       const noteMarkup = note.text || noteLinks
@@ -140,7 +158,7 @@
         : `<p>${escapeHtml("The NCERT comparison roadmap is being updated.")}</p>`;
       return panelBody(
         "Compare the class levels and core reading needed for UPSC, RAS and SSC preparation.",
-        `${noteMarkup}${table}`
+        `${calloutMarkup}${noteMarkup}${table}`
       );
     }
 
@@ -202,8 +220,14 @@
       if (!essentials.length) return "";
       const cards = essentials.map((essential) => {
         const source = cleanUrl(essential.srcUrl);
-        const name = source ? sourceName(source) : "";
-        const sourceLink = source ? `<div class="exam-link-row">${linkButtonFromClean(source, `Original source${name ? ` · ${name}` : ""}`)}</div>` : "";
+        let sourceLink = "";
+        if (source) {
+          const name = isInternalUrl(source) ? "" : sourceName(source);
+          const label = isInternalUrl(source)
+            ? (essential.srcLabel || "Open NCERT Library")
+            : `Original source${name ? ` · ${name}` : ""}`;
+          sourceLink = `<div class="exam-link-row">${linkButtonFromClean(source, label)}</div>`;
+        }
         return `<article class="syllabus-item"><h4>${escapeHtml(essential.topic || `${examName} essential`)}</h4>${essential.srcText ? `<p>${escapeHtml(essential.srcText)}</p>` : ""}${sourceLink}</article>`;
       }).join("");
       return `<h3>${escapeHtml(track.essTitle || `${examName} essentials`)}</h3><div class="syllabus-list">${cards}</div>`;

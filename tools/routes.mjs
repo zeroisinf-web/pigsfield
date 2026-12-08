@@ -39,6 +39,9 @@ const BASE_ROUTES = [
   // PigBang's crawlable lists, first published on 2026-10-10.
   ...WATCH_ROUTES.map((path) => ({ path, lastmod: "2026-10-28", changefreq: HUB, priority: "0.7" })),
 
+  // The NCERT Library: every textbook, read in place. First published on 2026-12-08.
+  { path: "/ncert/", lastmod: "2026-12-08", changefreq: STATIC, priority: "0.9" },
+
   { path: "/ai/", lastmod: "2026-10-05", changefreq: STATIC, priority: "0.7" },
   { path: "/about/", lastmod: "2026-07-15", changefreq: STATIC, priority: "0.7" },
   { path: "/editorial/", lastmod: "2026-07-15", changefreq: STATIC, priority: "0.6" },

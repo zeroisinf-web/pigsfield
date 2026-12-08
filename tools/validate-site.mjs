@@ -33,6 +33,7 @@ const ROUTE_SCHEMA_CONTRACT = new Map([
   ["/watch/", { pageType: "CollectionPage", breadcrumb: true }],
   ["/rights/", { pageType: "CollectionPage", breadcrumb: true }],
   ["/ai/", { pageType: "WebPage", extraTypes: ["WebApplication"], breadcrumb: true }],
+  ["/ncert/", { pageType: "CollectionPage", breadcrumb: true }],
   ["/about/", { pageType: "AboutPage", breadcrumb: true }],
   ["/editorial/", { pageType: "WebPage", breadcrumb: true }],
   ["/submit/", { pageType: "ContactPage", breadcrumb: true }],
@@ -791,6 +792,7 @@ function checkExperienceContracts() {
     check(providerAnchors.length > 0, file, "provider controls must render as genuine anchors");
     providerAnchors.forEach((tag) => {
       check(/\bhref=/.test(tag), file, "provider anchor is missing its original href");
+      if (/\bsource-internal\b/.test(tag)) return;
       check(/\btarget=["']_blank["']/.test(tag), file, "provider anchor must expose native new-tab behavior");
       check(/\brel=["']noopener noreferrer["']/.test(tag), file, "provider anchor must isolate the external tab");
     });

@@ -151,7 +151,9 @@ test("each route keeps its directly referenced payload within a mobile-safe ceil
     ["learn/teacher-training/index.html", 352, 148],
     ["rights/information-and-records/index.html", 317, 147],
     // The Hindi pair carries the same resources with Hindi framing (tools/build-topics.mjs).
-    ["hi/rights/information-and-records/index.html", 320, 148]
+    ["hi/rights/information-and-records/index.html", 320, 148],
+    // NCERT Library: ships the compact book catalog (~51 KiB Brotli) and loads PDF.js only when a chapter opens.
+    ["ncert/index.html", 675, 166]
   ];
 
   for (const [htmlFile, rawBudgetKiB, brotliBudgetKiB] of routes) {
@@ -175,12 +177,13 @@ test("large optional features remain lazy and the service worker installs a smal
     const html = text(`${page}/index.html`);
     assert.doesNotMatch(html, /js\/(?:data\/|catalog|watch|player|ai-studio|ai-worker)/i, `${page} must not eagerly load optional feature bundles`);
   }
-  for (const htmlFile of ["index.html", ...["learn", "skills", "tools", "rights", "exams", "watch", "about", "editorial", "accessibility", "privacy", "submit", "ai"].map((route) => `${route}/index.html`)]) {
+  for (const htmlFile of ["index.html", ...["learn", "skills", "tools", "rights", "exams", "watch", "ncert", "about", "editorial", "accessibility", "privacy", "submit", "ai"].map((route) => `${route}/index.html`)]) {
     const html = text(htmlFile);
     for (const match of html.matchAll(/<script\b([^>]*)\bsrc=(?:"[^"]+"|'[^']+')[^>]*>/gi)) {
       assert.match(match[1] + match[0], /\bdefer\b|\basync\b|type=(?:"module"|'module')/i, `${htmlFile} has a parser-blocking local script`);
     }
   }
+  assert.doesNotMatch(text("ncert/index.html"), /pdfjs|pdf\.min/i, "the NCERT Library must load PDF.js only when a chapter opens");
 
   const worker = text("sw.js");
   const entries = [...(worker.match(/const\s+CORE\s*=\s*\[([\s\S]*?)\];/)?.[1] || "").matchAll(/["']([^"']+)["']/g)].map((match) => match[1]);
@@ -188,7 +191,7 @@ test("large optional features remain lazy and the service worker installs a smal
   const installFiles = entries.map((entry) => entry === "./" ? "index.html" : entry.replace(/^\.\//, ""));
   const installRaw = installFiles.reduce((sum, file) => sum + read(file).length, 0);
   assert.ok(installRaw <= 235 * 1024, `service-worker install shell is ${kib(installRaw)} raw; budget is 235 KiB`);
-  assert.doesNotMatch(worker.match(/const\s+CORE\s*=\s*\[([\s\S]*?)\];/)?.[1] || "", /(?:data\/|ai-|catalog|watch|player|pigbang)/i);
+  assert.doesNotMatch(worker.match(/const\s+CORE\s*=\s*\[([\s\S]*?)\];/)?.[1] || "", /(?:data\/|ai-|catalog|watch|player|pigbang|ncert)/i);
   assert.match(worker, /navigationPreload\.enable\(\)[\s\S]*event\.preloadResponse/, "repeat navigations should use navigation preload");
 });
 

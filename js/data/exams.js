@@ -3,10 +3,23 @@
 window.PF_DATA = window.PF_DATA || {};
 window.PF_DATA.exams = {
  "roadmap": {
+  "callout": {
+   "title": "NCERT Library",
+   "text": "Every NCERT textbook from Class 1 to 12 in Hindi, English, Urdu and 20 more languages. Read any chapter right here.",
+   "links": [
+    {
+     "label": "Open the library",
+     "url": "/ncert/"
+    },
+    {
+     "label": "Class 6 to 12",
+     "url": "/ncert/?class=6-12"
+    }
+   ]
+  },
   "note": {
-   "text": "[Standard Books]",
+   "text": "Open-schooling textbooks (NIOS):",
    "urls": [
-    "https://www.ncert.nic.in/textbook.php",
     "https://nios.ac.in/online-course-material.aspx"
    ]
   },
@@ -852,8 +865,9 @@ window.PF_DATA.exams = {
   "essentials": [
    {
     "topic": "Basic History, Geography, Polity, Economy, Science, Environment, CSAT basics",
-    "srcText": "NCERT textbooks — official NCERT site provides textbooks for Classes I–XII in Hindi, English and Urdu. (NCERT)",
-    "srcUrl": "https://ncert.nic.in/textbook.php"
+    "srcText": "NCERT Library — every NCERT textbook from Class 1 to 12 in Hindi, English, Urdu and 20 more languages, readable here. (NCERT)",
+    "srcUrl": "/ncert/",
+    "srcLabel": "NCERT books"
    },
    {
     "topic": "Indian Culture, Art Forms, Literature, Architecture",
@@ -1444,8 +1458,9 @@ window.PF_DATA.exams = {
    },
    {
     "topic": "School-level base for History, Geography, Polity, Economy, Science",
-    "srcText": "NCERT Textbooks PDF I–XII. (NCERT)",
-    "srcUrl": "https://ncert.nic.in/textbook.php"
+    "srcText": "NCERT Library — every NCERT textbook from Class 1 to 12 in Hindi, English, Urdu and 20 more languages, readable here. (NCERT)",
+    "srcUrl": "/ncert/",
+    "srcLabel": "NCERT books"
    },
    {
     "topic": "Rajasthan school-level state content",
@@ -1550,7 +1565,7 @@ window.PF_DATA.exams = {
    },
    {
     "label": "NCERT books",
-    "url": "https://ncert.nic.in/textbook.php"
+    "url": "/ncert/"
    }
   ],
   "subjects": [
@@ -1589,7 +1604,7 @@ window.PF_DATA.exams = {
    },
    {
     "label": "NCERT books",
-    "url": "https://ncert.nic.in/textbook.php"
+    "url": "/ncert/"
    }
   ],
   "subjects": []
@@ -1611,7 +1626,7 @@ window.PF_DATA.exams = {
    },
    {
     "label": "NCERT books",
-    "url": "https://ncert.nic.in/textbook.php"
+    "url": "/ncert/"
    }
   ],
   "subjects": []
