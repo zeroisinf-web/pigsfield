@@ -12,7 +12,7 @@ window.PF_DATA.school = {
 {
        "title": "NCERT Library",
        "featured": true,
-       "desc": "Every NCERT textbook for Class 1 to 5, in Hindi, English and 21 more languages. Read any chapter right here.",
+       "desc": "Every NCERT and Rajasthan RSCERT textbook for Class 1 to 5. Read any chapter right here.",
        "resourceId": "ncert-textbooks-videos-apps-1-1-1",
        "links": [
         {
@@ -22,20 +22,6 @@ window.PF_DATA.school = {
          ]
         },
         {
-         "label": "YouTube",
-         "urls": [
-          "https://www.youtube.com/@ncertofficial/playlists"
-         ]
-        }
-       ]
-      },
-{
-       "title": "RSCERT Textbooks & e-Jaadui Pitara",
-       "featured": true,
-       "desc": "Rajasthan's new RSCERT books for Class 1 to 5, read lesson by lesson right here, plus e-Jaadui Pitara for play-based learning.",
-       "resourceId": "rscert-ejaadui-pitara-1-1-1",
-       "links": [
-        {
          "label": "Rajasthan books",
          "urls": [
           "/ncert/?shelf=rajasthan&class=1-5"
@@ -43,8 +29,16 @@ window.PF_DATA.school = {
         },
         {
          "label": "Web",
+         "name": "e-Jaadui Pitara",
+         "tag": "Play-based learning",
          "urls": [
           "https://ejaaduipitara.ncert.gov.in/"
+         ]
+        },
+        {
+         "label": "YouTube",
+         "urls": [
+          "https://www.youtube.com/@ncertofficial/playlists"
          ]
         }
        ]
@@ -847,6 +841,12 @@ window.PF_DATA.school = {
          "label": "Open the library",
          "urls": [
           "/ncert/?class=9-12"
+         ]
+        },
+        {
+         "label": "Rajasthan books",
+         "urls": [
+          "/ncert/?shelf=rajasthan&class=9-12"
          ]
         },
         {
