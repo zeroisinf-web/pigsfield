@@ -80,7 +80,9 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
   // named cards (-12), each keeping the id of its first member.
   // 2026-12-08: Purnima Bharat moved out of the Nursery to Class 5 Arvind Gupta card into a
   // card of its own (+1, id purnima-bharat-nursery).
-  assert.equal(checked, 277, "every resource that has a page of its own must keep its id");
+  // 2026-12-08: the NCERT card became the featured NCERT Library card (same id), and RSCERT
+  // with e-Jaadui Pitara moved to a card of their own (+1, id rscert-ejaadui-pitara-1-1-1).
+  assert.equal(checked, 278, "every resource that has a page of its own must keep its id");
 });
 
 test("every topic card shares a link to its own anchor", () => {

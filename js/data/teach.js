@@ -9,16 +9,22 @@ window.PF_DATA.teach = {
     {
      "title": "",
      "items": [
-      {
-       "title": "NCERT Official",
-       "desc": "Teacher Resources - Official NCERT YouTube channel with subject-wise video lessons for all classes",
+{
+       "title": "NCERT Library for Teachers",
+       "featured": true,
+       "desc": "B.Ed textbooks, syllabus, NCF, learning outcomes and every NCERT textbook, readable right here.",
+       "resourceId": "ncert-official-1-1-1",
        "links": [
         {
-         "label": "Web",
+         "label": "Open the library",
          "urls": [
-          "https://ncert.nic.in/desm/b-ed-textbooks.php?ln=hi",
-          "https://ncert.nic.in/learning-outcome.php?ln=hi",
-          "https://epathshala.nic.in/epathshala.php?id=Teachers&ln=en"
+          "/ncert/?collection=reference"
+         ]
+        },
+        {
+         "label": "Syllabus & NCF",
+         "urls": [
+          "/ncert/?collection=syllabus"
          ]
         },
         {
@@ -755,21 +761,22 @@ window.PF_DATA.teach = {
         }
        ]
       },
-      {
-       "title": "NCERT Vocational Education & PSSCIVE",
-       "desc": "Official vocational education guidelines and resources by NCERT and PSSCIVE",
+{
+       "title": "NCERT Vocational Textbooks",
+       "featured": true,
+       "desc": "NCERT and PSSCIVE vocational textbooks for Class 9 to 12, readable right here.",
+       "resourceId": "ncert-vocational-education-psscive-2-1-11",
        "links": [
         {
-         "label": "Web",
+         "label": "Open the library",
          "urls": [
-          "https://ncert.nic.in/vocational.php",
-          "https://ncert.nic.in/psscive.php"
+          "/ncert/?shelf=vocational"
          ]
         },
         {
-         "label": "YouTube",
+         "label": "PSSCIVE",
          "urls": [
-          "https://www.youtube.com/@NCERTOFFICIAL/search?query=vocational"
+          "https://ncert.nic.in/psscive.php"
          ]
         }
        ]

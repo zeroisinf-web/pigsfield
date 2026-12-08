@@ -28,6 +28,8 @@ export const ICONS = {
   undergraduate: '<path d="M2 9.6 12 5l10 4.6-10 4.6L2 9.6Z"/><path d="M6 11.5v4.6c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.6"/><path d="M22 9.6v5.2"/>',
   postgraduate: '<rect x="3" y="4" width="18" height="12" rx="1.6"/><path d="M7 8h10M7 11.2h5.5"/><circle cx="16.5" cy="15.5" r="2.6"/><path d="m15.2 17.8-.8 3.4 2.1-1 2.1 1-.8-3.4"/>',
   "phd-and-research": '<ellipse cx="12" cy="12" rx="9.5" ry="3.7"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.7" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r=".9"/>',
+  // Books on a shelf, one leaning: the NCERT Library at /ncert/.
+  ncert: '<rect x="3.5" y="4" width="4.2" height="16.5" rx="1"/><rect x="8.7" y="6.5" width="4.2" height="14" rx="1"/><path d="m14.4 7.4 4-1.1 3.6 13.3-4 1.1-3.6-13.3Z"/><path d="M3 20.5h18"/>',
   "teacher-training": '<rect x="3" y="3.5" width="18" height="11.5" rx="1.6"/><path d="M7 7.8h6.5M7 11h4"/><path d="m8.2 20.5 2-5.5M15.8 20.5l-2-5.5"/>',
 
   // Digital Tools
@@ -89,6 +91,7 @@ export const STATIC_PAGES = {
   "tools/index.html": "tools",
   "rights/index.html": "rights",
   "exams/index.html": "exams",
+  "ncert/index.html": "ncert",
   "about/index.html": "about",
   "submit/index.html": "submit",
   "editorial/index.html": "editorial",

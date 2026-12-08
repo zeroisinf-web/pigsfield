@@ -315,6 +315,10 @@ function renderSource(pair, title, named) {
   const split = pair.indexOf("|");
   const label = pair.slice(0, split);
   const url = pair.slice(split + 1);
+  // A Pigsfield page (the NCERT Library) opens in place and is named by its label, not a host.
+  if (/^\/(?!\/)/.test(url)) {
+    return `<a class="link-button source-internal source-brand-document" href="${esc(url)}">${sourceMark(url, "document")}<span class="source-label">${esc(label.trim() || "Open")}</span></a>`;
+  }
   const host = hostOf(url);
   const type = sourceType(url, label);
   const brand = sourceBrand(url, type);

@@ -9,23 +9,36 @@ window.PF_DATA.school = {
     {
      "title": "",
      "items": [
-      {
-       "title": "NCERT & RSCERT Textbooks, Videos & e-Jaadui Pitara",
-       "desc": "Select Class → Subject → Download | Rajasthan state board books & teachers' guides | e-Jaadui Pitara: play-based learning with toys, puzzles, flashcards, stories and AI bots (Katha Sakhi, Parent Tara, Teacher Tara) in 13 Indian languages",
+{
+       "title": "NCERT Library",
+       "featured": true,
+       "desc": "Every NCERT textbook for Class 1 to 5, in Hindi, English and 21 more languages. Read any chapter right here.",
        "resourceId": "ncert-textbooks-videos-apps-1-1-1",
        "links": [
         {
-         "label": "Web",
+         "label": "Open the library",
          "urls": [
-          "https://ncert.nic.in/textbook.php",
-          "https://rajshaladarpan.rajasthan.gov.in/ShalaSamvad/Home/FreeTextBooks.aspx",
-          "https://ejaaduipitara.ncert.gov.in/"
+          "/ncert/?class=1-5"
          ]
         },
         {
          "label": "YouTube",
          "urls": [
           "https://www.youtube.com/@ncertofficial/playlists"
+         ]
+        }
+       ]
+      },
+{
+       "title": "RSCERT Textbooks & e-Jaadui Pitara",
+       "desc": "Rajasthan state board books & teachers' guides | e-Jaadui Pitara: play-based learning with toys, puzzles, flashcards, stories and AI bots (Katha Sakhi, Parent Tara, Teacher Tara) in 13 Indian languages",
+       "resourceId": "rscert-ejaadui-pitara-1-1-1",
+       "links": [
+        {
+         "label": "Web",
+         "urls": [
+          "https://rajshaladarpan.rajasthan.gov.in/ShalaSamvad/Home/FreeTextBooks.aspx",
+          "https://ejaaduipitara.ncert.gov.in/"
          ]
         }
        ]
@@ -490,16 +503,16 @@ window.PF_DATA.school = {
         }
        ]
       },
-      {
-       "title": "NCERT Textbooks & Videos",
-       "desc": "Official free NCERT PDF textbooks for all subjects and classes",
+{
+       "title": "NCERT Library",
+       "featured": true,
+       "desc": "Every NCERT textbook for Class 6 to 8, in Hindi, English and 21 more languages. Read any chapter right here.",
+       "resourceId": "ncert-textbooks-videos-2-1-3",
        "links": [
         {
-         "label": "Web",
+         "label": "Open the library",
          "urls": [
-          "https://ncert.nic.in/textbook.php",
-          "https://epathshala.nic.in/epathshala.php?ln=en",
-          "https://ncert.nic.in/"
+          "/ncert/?class=6-8"
          ]
         },
         {
@@ -760,16 +773,16 @@ window.PF_DATA.school = {
     {
      "title": "",
      "items": [
-      {
-       "title": "NCERT Textbooks & Videos",
-       "desc": "Official free NCERT PDF textbooks for all subjects and classes",
+{
+       "title": "NCERT Library",
+       "featured": true,
+       "desc": "Every NCERT textbook for Class 9 to 12, in Hindi, English and 21 more languages. Read any chapter right here.",
+       "resourceId": "ncert-textbooks-videos-3-1-1",
        "links": [
         {
-         "label": "Web",
+         "label": "Open the library",
          "urls": [
-          "https://ncert.nic.in/textbook.php",
-          "https://epathshala.nic.in/epathshala.php?ln=en",
-          "https://ncert.nic.in/"
+          "/ncert/?class=9-12"
          ]
         },
         {
