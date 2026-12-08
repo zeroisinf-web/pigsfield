@@ -143,7 +143,7 @@ window.PF_DATA.school = {
       {
        "title": "Arvind Gupta Toys from Trash",
        "featured": true,
-       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "resourceId": "arvind-gupta-toys-1-1-8",
        "links": [
         {
@@ -156,12 +156,6 @@ window.PF_DATA.school = {
          "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://youtube.com/@arvindguptatoys"
          ]
         }
        ]
@@ -525,7 +519,7 @@ window.PF_DATA.school = {
       {
        "title": "Arvind Gupta Toys from Trash",
        "featured": true,
-       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "links": [
         {
          "label": "Open online",
@@ -537,12 +531,6 @@ window.PF_DATA.school = {
          "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://youtube.com/@arvindguptatoys"
          ]
         }
        ]
@@ -1162,7 +1150,7 @@ window.PF_DATA.school = {
       {
        "title": "Arvind Gupta Toys from Trash",
        "featured": true,
-       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "links": [
         {
          "label": "Open online",
@@ -1174,12 +1162,6 @@ window.PF_DATA.school = {
          "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
-         ]
-        },
-        {
-         "label": "YouTube",
-         "urls": [
-          "https://youtube.com/@arvindguptatoys"
          ]
         }
        ]
