@@ -68,19 +68,44 @@ export function ncertTarget(raw) {
   return { url, ext: ext[1].toLowerCase() };
 }
 
-async function fetchHeaders(target) {
+/**
+ * Validate a single HTTP Range header for PDF byte-range streaming, or return "".
+ * Only PDFs use progressive loading; multi-ranges and unbounded extremes fall back to GET.
+ */
+export function ncertRange(raw, ext) {
+  if (ext !== "pdf" || !raw) return "";
+  const match = /^bytes=(?:(\d+)-(\d+)|(\d+)-|-(\d+))$/.exec(String(raw).trim());
+  if (!match) return "";
+  if (match[1] !== undefined) {
+    const start = Number(match[1]);
+    const end = Number(match[2]);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end) return "";
+    if (start > MAX_BYTES || end - start + 1 > MAX_BYTES) return "";
+    return `bytes=${start}-${end}`;
+  }
+  if (match[3] !== undefined) {
+    const start = Number(match[3]);
+    return Number.isSafeInteger(start) && start <= MAX_BYTES ? `bytes=${start}-` : "";
+  }
+  const suffix = Number(match[4]);
+  return Number.isSafeInteger(suffix) && suffix >= 1 && suffix <= MAX_BYTES ? `bytes=-${suffix}` : "";
+}
+
+async function fetchHeaders(target, range = "") {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
+    const headers = {
+      Accept: target.ext === "pdf" ? "application/pdf" : "image/jpeg,image/png",
+      // NCERT compresses nothing useful (PDF and JPEG are already compressed), and an
+      // identity body keeps Content-Length honest for the reader's progress bar.
+      "Accept-Encoding": "identity"
+    };
+    if (range) headers.Range = range;
     return await fetch(target.url.href, {
       redirect: "follow",
       signal: controller.signal,
-      headers: {
-        Accept: target.ext === "pdf" ? "application/pdf" : "image/jpeg,image/png",
-        // NCERT compresses nothing useful (PDF and JPEG are already compressed), and an
-        // identity body keeps Content-Length honest for the reader's progress bar.
-        "Accept-Encoding": "identity"
-      },
+      headers,
       cf: {
         cacheEverything: true,
         cacheTtlByStatus: { "200-299": HIT_TTL, "404": MISS_TTL, "500-599": 0 }
@@ -113,7 +138,8 @@ export async function handleNcert(request, env, url) {
     if (!limit.success) return ncertResponse(429);
   }
 
-  const upstream = await fetchHeaders(target);
+  const range = ncertRange(request.headers.get("Range"), target.ext);
+  const upstream = await fetchHeaders(target, range);
   if (!upstream) return ncertResponse(502);
   // A redirect is followed only while it stays on ncert.nic.in.
   let landed = NCERT_ORIGIN;
@@ -121,6 +147,11 @@ export async function handleNcert(request, env, url) {
   if (upstream.status === 404 || upstream.status === 410 || landed !== NCERT_ORIGIN) {
     try { await upstream.body?.cancel(); } catch (_) {}
     return ncertResponse(404);
+  }
+  if (upstream.status === 416) {
+    const contentRange = upstream.headers.get("Content-Range");
+    try { await upstream.body?.cancel(); } catch (_) {}
+    return ncertResponse(416, contentRange ? { "Content-Range": contentRange } : {});
   }
   if (!upstream.ok || !upstream.body) {
     try { await upstream.body?.cancel(); } catch (_) {}
@@ -141,6 +172,22 @@ export async function handleNcert(request, env, url) {
     return ncertResponse(413);
   }
 
+  const partial = Boolean(range && upstream.status === 206);
+  const contentRange = partial ? String(upstream.headers.get("Content-Range") || "").trim() : "";
+  let status = 200;
+  if (partial) {
+    const rangeMatch = /^bytes \d+-\d+\/(\d+|\*)$/i.exec(contentRange);
+    if (!rangeMatch) {
+      try { await upstream.body.cancel(); } catch (_) {}
+      return ncertResponse(502);
+    }
+    if (rangeMatch[1] !== "*" && Number(rangeMatch[1]) > MAX_BYTES) {
+      try { await upstream.body.cancel(); } catch (_) {}
+      return ncertResponse(413);
+    }
+    status = 206;
+  }
+
   const headers = {
     "Content-Type": allowed[0],
     "Cache-Control": `public, max-age=${HIT_TTL}, stale-while-revalidate=${HIT_TTL}`,
@@ -150,11 +197,13 @@ export async function handleNcert(request, env, url) {
     "Content-Security-Policy": "default-src 'none'; sandbox",
     "Content-Disposition": "inline"
   };
+  if (target.ext === "pdf") headers["Accept-Ranges"] = "bytes";
+  if (partial) headers["Content-Range"] = contentRange;
   const encoded = String(upstream.headers.get("Content-Encoding") || "identity").toLowerCase();
   if (length && encoded === "identity") headers["Content-Length"] = String(length);
   if (request.method === "HEAD") {
     try { await upstream.body.cancel(); } catch (_) {}
-    return new Response(null, { status: 200, headers });
+    return new Response(null, { status, headers });
   }
-  return new Response(upstream.body, { status: 200, headers });
+  return new Response(upstream.body, { status, headers });
 }

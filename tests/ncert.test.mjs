@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { handleNcert, ncertTarget } from "../worker/ncert.mjs";
+import { handleNcert, ncertRange, ncertTarget } from "../worker/ncert.mjs";
 
 const PDF = new TextEncoder().encode("%PDF-1.4\n" + "x".repeat(2048));
 
@@ -211,4 +211,181 @@ test("exam pages point NCERT books links to /ncert/ and feature the roadmap call
     assert.match(html, /class="link-button source-internal source-brand-document" href="\/ncert\/"/, `${file} must point NCERT books to /ncert/`);
     assert.doesNotMatch(html, /https:\/\/(?:www\.)?ncert\.nic\.in\/textbook\.php/, `${file} must not send learners off-site for NCERT textbooks`);
   }
+});
+
+test("PDF byte-range requests validate strictly, forward 206, and reject non-PDF or HTML", async () => {
+  assert.equal(ncertRange("bytes=0-1023", "pdf"), "bytes=0-1023");
+  assert.equal(ncertRange("bytes=-65536", "pdf"), "bytes=-65536");
+  assert.equal(ncertRange("bytes=1024-", "pdf"), "bytes=1024-");
+  assert.equal(ncertRange("bytes=0-1023", "jpg"), "");
+  assert.equal(ncertRange("bytes=0-10, 20-30", "pdf"), "");
+  assert.equal(ncertRange("bytes=200-100", "pdf"), "");
+
+  const chunk = PDF.slice(0, 512);
+  const asked = stubFetch((url) => upstream(chunk, {
+    status: 206,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Length": String(chunk.byteLength),
+      "Content-Range": `bytes 0-511/${PDF.byteLength}`
+    }
+  }, url));
+  const partial = await handleNcert(...ncertRequest("textbook/pdf/fecu101.pdf", {
+    headers: { Range: "bytes=0-511" }
+  }));
+  assert.equal(partial.status, 206);
+  assert.equal(partial.headers.get("Accept-Ranges"), "bytes");
+  assert.equal(partial.headers.get("Content-Range"), `bytes 0-511/${PDF.byteLength}`);
+  assert.equal(asked[0].init.headers.Range, "bytes=0-511");
+  assert.deepEqual(new Uint8Array(await partial.arrayBuffer()), chunk);
+
+  stubFetch((url) => upstream("<html>Missing</html>", {
+    status: 206,
+    headers: { "Content-Type": "text/html", "Content-Range": "bytes 0-19/100" }
+  }, url));
+  assert.equal((await handleNcert(...ncertRequest("textbook/pdf/zzzz99.pdf", {
+    headers: { Range: "bytes=0-19" }
+  }))).status, 404);
+
+  const coverAsked = stubFetch((url) => upstream(new Uint8Array([0xff, 0xd8, 0xff]), {
+    status: 200,
+    headers: { "Content-Type": "image/jpeg" }
+  }, url));
+  const cover = await handleNcert(...ncertRequest("textbook/pdf/fecu1cc.jpg", {
+    headers: { Range: "bytes=0-10" }
+  }));
+  assert.equal(cover.status, 200);
+  assert.equal(cover.headers.get("Accept-Ranges"), null);
+  assert.equal(coverAsked[0].init.headers.Range, undefined);
+
+  stubFetch((url) => upstream(null, {
+    status: 416,
+    headers: { "Content-Range": "bytes */1000" }
+  }, url));
+  const oob = await handleNcert(...ncertRequest("textbook/pdf/fecu101.pdf", {
+    headers: { Range: "bytes=99999-100000" }
+  }));
+  assert.equal(oob.status, 416);
+  assert.equal(oob.headers.get("Content-Range"), "bytes */1000");
+});
+
+test("reader progressive loader hands off slow streams via Range and resumes short reads", async () => {
+  const { readFileSync } = await import("node:fs");
+  const vm = await import("node:vm");
+  const src = readFileSync(new URL("../js/ncert.js", import.meta.url), "utf8");
+  const start = src.indexOf("  const STALL_MS = ");
+  const end = src.indexOf("\n  async function fetchPdf(", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+
+  const fullPdf = new Uint8Array(640 * 1024);
+  fullPdf.set(new TextEncoder().encode("%PDF-1.4\n"), 0);
+  for (let i = 32; i < fullPdf.byteLength; i++) fullPdf[i] = i & 0xff;
+  fullPdf[fullPdf.byteLength - 1] = 0x5a;
+
+  let controllerDropped = false;
+  let rangeHits = 0;
+  let resumeHits = 0;
+  class FakeRangeTransport {
+    constructor(len, init) { this.len = len; this.init = init; this.prog = []; this.ranges = []; this.done = false; }
+    onDataRange(begin, chunk) { this.ranges.push([begin, chunk.byteLength]); }
+    onDataProgressiveRead(chunk) { this.prog.push(chunk); }
+    onDataProgressiveDone() { this.done = true; }
+    abort() {}
+  }
+
+  const fakeFetch = async (url, init = {}) => {
+    const range = init.headers && init.headers.Range;
+    if (range) {
+      const m = /^bytes=(\d+)-(\d+)$/.exec(range);
+      const a = Number(m[1]), b = Number(m[2]);
+      const slice = fullPdf.slice(a, b + 1);
+      // Tail/suffix resume (> 300KB length) vs targeted range request
+      if (slice.byteLength > 300 * 1024) resumeHits++;
+      else rangeHits++;
+      return new Response(slice, {
+        status: 206,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Accept-Ranges": "bytes",
+          "Content-Range": `bytes ${a}-${b}/${fullPdf.byteLength}`,
+          "Content-Length": String(slice.byteLength)
+        }
+      });
+    }
+    // Slow primary stream that stalls partway once at 200 KB (< 65% after 900ms, simulating slow NCERT drop)
+    const body = new ReadableStream({
+      async start(ctrl) {
+        const chunk1 = fullPdf.slice(0, 64 * 1024);
+        ctrl.enqueue(chunk1);
+        await new Promise((r) => setTimeout(r, 980));
+        const chunk2 = fullPdf.slice(64 * 1024, 200 * 1024);
+        ctrl.enqueue(chunk2);
+        controllerDropped = true;
+        ctrl.error(new TypeError("network error mid-stream"));
+      }
+    });
+    return new Response(body, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(fullPdf.byteLength)
+      }
+    });
+  };
+
+  const ctx = vm.createContext({
+    fetch: fakeFetch,
+    AbortController,
+    Uint8Array,
+    Response,
+    ReadableStream,
+    setTimeout,
+    clearTimeout,
+    queueMicrotask,
+    Promise,
+    Error,
+    Math,
+    Number,
+    String,
+    Set,
+    Map,
+    apiUrl: (p) => `https://pigsfield.com/api/ncert?p=${encodeURIComponent(p)}`,
+    loadPdfjs: async () => ({ lib: { PDFDataRangeTransport: FakeRangeTransport }, wasmUrl: "" })
+  });
+  new vm.Script(`${src.slice(start, end)}\nglobalThis.api = { openChapterSource };`).runInContext(ctx);
+
+  let completed = null;
+  let settledDone;
+  const donePromise = new Promise((r) => { settledDone = r; });
+  const source = await ctx.api.openChapterSource("textbook/pdf/slow.pdf", {
+    onProgress: () => {},
+    onComplete: (bytes) => { completed = bytes; settledDone(); }
+  });
+
+  assert.ok(source.transport, "slow chapter (>900ms & >512KiB) must open progressively via RangeTransport");
+  assert.equal(source.total, fullPdf.byteLength);
+  // Request the PDF trailer range immediately while stream is still dropping/resuming!
+  await source.transport.requestDataRange(fullPdf.byteLength - 8192, fullPdf.byteLength);
+  await donePromise;
+
+  assert.ok(controllerDropped, "primary stream dropped early at 160KB");
+  assert.ok(resumeHits >= 1, "remaining bytes should resume via Range instead of throwing away 160KB");
+  assert.ok(rangeHits >= 1, "requested tail range must be fetched while chapter streams");
+  assert.equal(source.transport.done, true);
+  assert.equal(source.transport.ranges.length, 1);
+  assert.deepEqual(completed, fullPdf, "reassembled background download must match original bytes byte-for-byte");
+});
+
+test("reader exposes scroll/book switch on mobile with swipe gesture and flip animation", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../ncert/index.html", import.meta.url), "utf8");
+  assert.match(html, /<button class="icon-button" type="button" aria-label="Switch to book view" data-nl-mode>/, "mode toggle must not be hidden by .nl-desk on phones");
+  const css = readFileSync(new URL("../css/ncert.css", import.meta.url), "utf8");
+  assert.match(css, /\.nl-reader\[data-mode="book"\]:not\(\[data-zoomed="1"\]\) \.nl-stage\s*\{\s*touch-action:\s*pan-y pinch-zoom/);
+  assert.match(css, /@keyframes nl-leave-next[\s\S]*rotateY\(/);
+  const js = readFileSync(new URL("../js/ncert.js", import.meta.url), "utf8");
+  assert.match(js, /lastPointerType === "mouse"/, "touch taps must not flip pages accidentally");
+  assert.match(js, /stage\.addEventListener\("pointercancel", endSwipe\)/);
 });

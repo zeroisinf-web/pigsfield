@@ -641,15 +641,19 @@
   const rPage = $("[data-nl-rpage]", reader);
   const chapterSelect = $("[data-nl-chapter]", reader);
   const progressBar = $("[data-nl-progress]", reader);
+  const bufferedBar = $("[data-nl-buffered]", reader);
   const original = $("[data-nl-original]", reader);
   const modeButton = $("[data-nl-mode]", reader);
   const flipButtons = [...reader.querySelectorAll("[data-nl-flip]")];
 
   const R = {
-    book: null, entry: null, items: [], index: 0, doc: null, bytes: null, pages: 0, page: 1,
+    book: null, entry: null, items: [], index: 0, task: null, doc: null, bytes: null, pages: 0, page: 1,
     mode: store.prefs.mode || (window.matchMedia("(min-width: 64rem)").matches ? "book" : "scroll"),
-    zoom: 1, seq: 0, renderSeq: 0, turnSeq: 0, rendered: new Set(), observer: null, aspect: 1.414, download: null
+    zoom: 1, seq: 0, renderSeq: 0, turnSeq: 0, rendered: new Set(), observer: null, aspect: 1.414,
+    download: null, streamDone: true, opening: false, rangeAbort: null, rangeFailCallbacks: new Set()
   };
+  let swipe = null;
+  let swipeRaf = 0;
   const bytesCache = new Map();
   const renderTasks = new WeakMap();
   let pdfjs = null;
@@ -699,6 +703,19 @@
     return R.book ? { book: R.book.code, ch: item.code } : { doc: R.entry.path };
   }
 
+  function updateBufferUi(pct, { done = false } = {}) {
+    if (!bufferedBar) return;
+    bufferedBar.style.width = `${done ? 100 : Math.min(100, Math.max(0, pct))}%`;
+    bufferedBar.classList.toggle("is-done", done);
+  }
+
+  function isAtSpreadEnd() {
+    if (!R.pages) return false;
+    if (R.mode === "scroll") return R.page >= R.pages - 1;
+    const pages = spreadPages();
+    return pages[pages.length - 1] >= R.pages;
+  }
+
   async function loadChapter(index, { push = false, page = 1, fresh = false } = {}) {
     const item = R.items[index];
     if (!item) return;
@@ -713,38 +730,93 @@
     teardownDoc();
     showState(`<div class="nl-skeleton" aria-hidden="true"></div><p class="nl-loading">Opening ${esc(item.label)}… <span data-nl-pct></span></p>`);
     try {
-      let bytes = fresh ? null : bytesCache.get(item.path);
-      if (!bytes) {
-        // Leaving the chapter or the reader stops its download, which matters on mobile data.
-        R.download = new AbortController();
-        bytes = await fetchPdf(item.path, (pct) => {
-          if (seq !== R.seq) return;
-          const slot = $("[data-nl-pct]", stateBox);
-          if (slot) slot.textContent = `${pct}%`;
-        }, { fresh, signal: R.download.signal });
-      }
+      const cached = fresh ? null : bytesCache.get(item.path);
+      R.download = new AbortController();
+      let bgPct = cached ? 100 : 0;
+      const source = cached
+        ? { transport: null, bytes: cached }
+        : await openChapterSource(item.path, {
+            fresh,
+            signal: R.download.signal,
+            onProgress: (pct) => {
+              if (seq !== R.seq) return;
+              bgPct = pct;
+              const slot = $("[data-nl-pct]", stateBox);
+              if (slot) slot.textContent = `${pct}%`;
+              if (stateBox.hidden && !R.streamDone) updateBufferUi(pct);
+            },
+            onComplete: (fullBytes) => {
+              if (seq !== R.seq) return;
+              R.bytes = fullBytes;
+              R.streamDone = true;
+              bgPct = 100;
+              cacheBytes(item.path, fullBytes);
+              updateBufferUi(100, { done: true });
+              if (isAtSpreadEnd()) prefetchNext();
+            },
+            onStreamStall: (pct) => {
+              if (seq !== R.seq) return;
+              bgPct = pct;
+              if (stateBox.hidden && !R.streamDone) updateBufferUi(pct);
+            },
+            onRangeError: (err) => {
+              if (seq !== R.seq) return;
+              if (R.rangeAbort) R.rangeAbort(err);
+              for (const notify of [...R.rangeFailCallbacks]) notify(err);
+            }
+          });
       if (seq !== R.seq) return;
+      R.streamDone = !source.transport;
       const { lib, wasmUrl } = await loadPdfjs();
       if (seq !== R.seq) return;
-      const doc = await lib.getDocument({ data: bytes.slice(), wasmUrl, isOffscreenCanvasSupported: true, isEvalSupported: false, enableXfa: false }).promise;
-      // Kept only once PDF.js has opened it, so a damaged copy is never reused.
-      cacheBytes(item.path, bytes);
-      if (seq !== R.seq) { doc.destroy(); return; }
+      const docOpts = { wasmUrl, isOffscreenCanvasSupported: true, isEvalSupported: false, enableXfa: false };
+      const task = source.transport
+        ? lib.getDocument({ ...docOpts, length: source.total, range: source.transport, rangeChunkSize: RANGE_CHUNK_SIZE, disableAutoFetch: true })
+        : lib.getDocument({ ...docOpts, data: source.bytes.slice() });
+      R.task = task;
+      const doc = await task.promise;
+      if (seq !== R.seq) { try { task.destroy(); } catch (_) {} return; }
       R.doc = doc;
-      R.bytes = bytes;
       R.pages = doc.numPages;
-      const first = await doc.getPage(1);
+      R.page = Math.min(Math.max(1, page), R.pages);
+      const first = await doc.getPage(R.page);
+      if (seq !== R.seq) return;
       const viewport = first.getViewport({ scale: 1 });
       R.aspect = viewport.height / viewport.width;
-      R.page = Math.min(Math.max(1, page), R.pages);
-      // Counted as read (and as "Continue reading") only once it has actually opened.
-      if (R.book) remember(R.book, item.code, R.page);
-      stateBox.hidden = true;
-      layout();
+
+      if (!source.transport) {
+        R.bytes = source.bytes;
+        R.streamDone = true;
+        cacheBytes(item.path, source.bytes);
+        updateBufferUi(100, { done: true });
+        if (R.book) remember(R.book, item.code, R.page);
+        stateBox.hidden = true;
+        layout();
+      } else {
+        // Keep the opening skeleton until the target page finishes painting, then reveal
+        // immediately while the rest of the chapter continues loading in the background.
+        R.opening = true;
+        let openRejected = false;
+        const failBeforeOpen = new Promise((_, reject) => {
+          R.rangeAbort = (err) => {
+            if (!stateBox.hidden && !openRejected) { openRejected = true; reject(err); }
+          };
+        });
+        const firstPaint = layout();
+        await Promise.race([firstPaint, failBeforeOpen]);
+        if (seq !== R.seq) return;
+        R.opening = false;
+        R.rangeAbort = null;
+        if (R.book) remember(R.book, item.code, R.page);
+        stateBox.hidden = true;
+        if (R.mode === "book") flipButtons.forEach((button) => { button.hidden = false; });
+        updateBufferUi(bgPct, { done: R.streamDone });
+      }
       document.title = `${item.label} · ${readerTitleFor().title} | NCERT Library`;
     } catch (error) {
       bytesCache.delete(item.path);
       if (seq !== R.seq) return;
+      teardownDoc({ keepSeq: true });
       const href = fullUrl(item.path);
       const why = error && error.status === 404
         ? "NCERT's site does not have this file at the moment."
@@ -753,76 +825,440 @@
     }
   }
 
+  const CACHE_BYTES_LIMIT = 24 * 1024 * 1024;
   function cacheBytes(path, bytes) {
+    if (!bytes || bytes.byteLength > CACHE_BYTES_LIMIT) return;
     bytesCache.set(path, bytes);
     while (bytesCache.size > 3) bytesCache.delete(bytesCache.keys().next().value);
   }
 
-  // NCERT's server is slow and sometimes stops mid-file. A download that sends nothing for
-  // STALL_MS is abandoned and tried once more before the reader shows "Try again".
+  // NCERT's server is slow and sometimes stops mid-file. Short chapters, warm cache hits, and
+  // streams already >= 65% done inside PROGRESSIVE_GRACE_MS finish in one pass with zero extra
+  // Range requests; slower or larger files switch to Range streaming so reading starts early.
   const STALL_MS = 30000;
+  const PROGRESSIVE_MIN_BYTES = 512 * 1024;
+  const PROGRESSIVE_GRACE_MS = 900;
+  const RANGE_CHUNK_SIZE = 262144;
+  const STREAM_WAIT_MS = 700;
 
-  async function fetchPdf(path, onProgress, { fresh = false, signal = null } = {}) {
-    try {
-      return await fetchPdfOnce(path, onProgress, fresh, signal);
-    } catch (error) {
-      if ((signal && signal.aborted) || (error && error.status && error.status < 500)) throw error;
-      return fetchPdfOnce(path, onProgress, true, signal);
+  function checkPdfHeader(bytes, length) {
+    if (length < 4 || bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46) {
+      throw Object.assign(new Error("Not a PDF"), { status: 415 });
     }
   }
 
-  async function fetchPdfOnce(path, onProgress, fresh, signal) {
+  function createByteStore(total) {
+    const buf = new Uint8Array(total);
+    const intervals = [];
+    let loaded = 0;
+
+    function addInterval(a, b) {
+      if (a >= b) return;
+      let start = a;
+      let end = b;
+      const next = [];
+      let inserted = false;
+      for (const [s, e] of intervals) {
+        if (e < start) {
+          next.push([s, e]);
+        } else if (end < s) {
+          if (!inserted) { next.push([start, end]); inserted = true; }
+          next.push([s, e]);
+        } else {
+          start = Math.min(start, s);
+          end = Math.max(end, e);
+        }
+      }
+      if (!inserted) next.push([start, end]);
+      intervals.length = 0;
+      loaded = 0;
+      for (const item of next) {
+        intervals.push(item);
+        loaded += item[1] - item[0];
+      }
+    }
+
+    return {
+      buf,
+      streamPos: 0,
+      write(offset, chunk) {
+        if (!chunk || !chunk.byteLength || offset >= total) return 0;
+        const maxCopy = Math.min(chunk.byteLength, total - offset);
+        buf.set(maxCopy === chunk.byteLength ? chunk : chunk.subarray(0, maxCopy), offset);
+        addInterval(offset, offset + maxCopy);
+        return maxCopy;
+      },
+      has(begin, end) {
+        if (begin >= end) return true;
+        return intervals.some(([s, e]) => s <= begin && end <= e);
+      },
+      firstMissing(begin, end) {
+        let cur = begin;
+        for (const [s, e] of intervals) {
+          if (e <= cur) continue;
+          if (s > cur) break;
+          cur = e;
+          if (cur >= end) return null;
+        }
+        let tail = end;
+        for (let i = intervals.length - 1; i >= 0; i--) {
+          const [s, e] = intervals[i];
+          if (s >= tail) continue;
+          if (e < tail) break;
+          tail = s;
+        }
+        return cur < tail ? [cur, tail] : null;
+      },
+      pct() { return total ? Math.min(99, Math.round((loaded / total) * 100)) : 0; },
+      complete() { return intervals.length === 1 && intervals[0][0] === 0 && intervals[0][1] === total; }
+    };
+  }
+
+  async function openWithStall(url, { cache = "default", headers = {}, signal = null } = {}) {
     const controller = new AbortController();
-    if (signal) signal.addEventListener("abort", () => controller.abort(), { once: true });
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) controller.abort();
+      else signal.addEventListener("abort", onAbort, { once: true });
+    }
     let timer = 0;
     const arm = () => { clearTimeout(timer); timer = setTimeout(() => controller.abort(), STALL_MS); };
+    const disarm = () => {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", onAbort);
+    };
     arm();
     try {
-      // "reload" skips the browser's copy, which matters after a broken download.
-      const response = await fetch(apiUrl(path), { signal: controller.signal, cache: fresh ? "reload" : "default" });
-      return await readPdf(response, onProgress, arm);
-    } finally {
-      clearTimeout(timer);
+      const response = await fetch(url, { signal: controller.signal, cache, headers });
+      if (!response.ok || !response.body) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+      return { response, arm, disarm, signal: controller.signal };
+    } catch (error) {
+      disarm();
+      throw error;
     }
   }
 
-  async function readPdf(response, onProgress, arm) {
-    if (!response.ok || !response.body) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
-    const total = Number(response.headers.get("Content-Length")) || 0;
-    const reader = response.body.getReader();
+  async function drainStream(conn, onChunk) {
+    const reader = conn.reader || conn.response.body.getReader();
+    try {
+      for (;;) {
+        conn.arm();
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (onChunk(value) === false) {
+          try { await reader.cancel(); } catch (_) {}
+          break;
+        }
+      }
+    } finally {
+      conn.disarm();
+    }
+  }
+
+  async function readFullStream(initialRes, onProgress) {
+    const total = Number(initialRes.response.headers.get("Content-Length")) || 0;
     const chunks = [];
     let received = 0;
-    for (;;) {
-      arm();
-      const { done, value } = await reader.read();
-      if (done) break;
+    await drainStream(initialRes, (value) => {
       chunks.push(value);
       received += value.byteLength;
       if (total) onProgress(Math.min(99, Math.round((received / total) * 100)));
-    }
-    // NCERT sometimes closes the connection early; a short file is retried, not shown broken.
+    });
     if (total && received !== total) throw new Error(`Short read ${received}/${total}`);
     const bytes = new Uint8Array(received);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-    // %PDF
-    if (bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46) throw Object.assign(new Error("Not a PDF"), { status: 415 });
+    checkPdfHeader(bytes, received);
     return bytes;
   }
 
-  function teardownDoc() {
+  async function openChapterSource(path, { fresh = false, signal = null, onProgress, onComplete, onStreamStall, onRangeError } = {}) {
+    try {
+      return await openChapterSourceOnce(path, fresh, signal, { onProgress, onComplete, onStreamStall, onRangeError });
+    } catch (error) {
+      if ((signal && signal.aborted) || (error && error.status && error.status < 500)) throw error;
+      return await openChapterSourceOnce(path, true, signal, { onProgress, onComplete, onStreamStall, onRangeError });
+    }
+  }
+
+  async function openChapterSourceOnce(path, fresh, signal, { onProgress, onComplete, onStreamStall, onRangeError }) {
+    const conn = await openWithStall(apiUrl(path), { cache: fresh ? "reload" : "default", signal });
+    const response = conn.response;
+    const total = Number(response.headers.get("Content-Length")) || 0;
+    const acceptRanges = /\bbytes\b/i.test(response.headers.get("Accept-Ranges") || "");
+    conn.reader = response.body.getReader();
+
+    if (!total || !acceptRanges || total <= PROGRESSIVE_MIN_BYTES) {
+      const bytes = await readFullStream(conn, onProgress);
+      return { transport: null, bytes };
+    }
+
+    const store = createByteStore(total);
+    const pdfjsReady = loadPdfjs();
+    let aborted = false;
+    let graceElapsed = false;
+    let activating = false;
+    let streamActive = true;
+    let streamFailed = false;
+    let transport = null;
+    let resolved = false;
+    let lastPct = -1;
+    let graceTimer = 0;
+    const activeBegins = new Set();
+    const streamWaiters = new Set();
+    const inFlightRanges = new Map();
+
+    const onParentAbort = () => { aborted = true; clearTimeout(graceTimer); streamWaiters.clear(); };
+    if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+
+    const emitPct = (force = false) => {
+      const pct = store.pct();
+      if (force || pct !== lastPct) {
+        lastPct = pct;
+        onProgress?.(pct);
+      }
+    };
+
+    const flushWaiters = (done = false) => {
+      for (const waiter of [...streamWaiters]) {
+        if (done || aborted || store.has(waiter.begin, waiter.end)) {
+          streamWaiters.delete(waiter);
+          clearTimeout(waiter.timer);
+          waiter.resolve();
+        }
+      }
+    };
+
+    const waitForStream = (begin, end, ms) => new Promise((resolve) => {
+      if (aborted || streamFailed || !streamActive || store.has(begin, end)) { resolve(); return; }
+      const waiter = { begin, end, resolve: () => resolve(), timer: 0 };
+      waiter.timer = setTimeout(() => { streamWaiters.delete(waiter); resolve(); }, ms);
+      streamWaiters.add(waiter);
+    });
+
+    const deliver = (begin, end) => {
+      if (aborted || !transport || !activeBegins.delete(begin)) return;
+      transport.onDataRange(begin, store.buf.slice(begin, end));
+    };
+
+    async function fetchRangeOnce(start, stop) {
+      const req = await openWithStall(apiUrl(path), {
+        signal,
+        headers: { Range: `bytes=${start}-${stop - 1}` }
+      });
+      const isPartial = req.response.status === 206;
+      let cursor = isPartial ? start : 0;
+      await drainStream(req, (value) => {
+        if (isPartial) {
+          cursor += store.write(cursor, value);
+        } else {
+          const endOffset = cursor + value.byteLength;
+          if (endOffset > start) store.write(Math.max(start, cursor), value.subarray(Math.max(0, start - cursor)));
+          cursor = endOffset;
+        }
+        emitPct();
+        // Cancel only when reading past the end of a full 200 fallback; 206 closes naturally on EOF.
+        if (!isPartial && cursor >= stop) return false;
+      });
+      return cursor;
+    }
+
+    async function ensureRangeFetched(start, stop) {
+      const key = `${start}:${stop}`;
+      if (inFlightRanges.has(key)) return inFlightRanges.get(key);
+      const run = (async () => {
+        try {
+          await fetchRangeOnce(start, stop);
+        } catch (error) {
+          if (aborted) throw error;
+          await fetchRangeOnce(start, stop);
+        }
+        if (!store.has(start, stop)) throw new Error(`Short range ${start}-${stop}`);
+      })().finally(() => inFlightRanges.delete(key));
+      inFlightRanges.set(key, run);
+      return run;
+    }
+
+    async function handleRangeRequest(rawBegin, rawEnd) {
+      const begin = Math.max(0, rawBegin);
+      const end = Math.min(total, rawEnd);
+      if (aborted || begin >= end) return;
+      activeBegins.add(begin);
+      if (store.has(begin, end)) {
+        queueMicrotask(() => deliver(begin, end));
+        return;
+      }
+      if (streamActive && !streamFailed && begin <= store.streamPos + 131072 && end - store.streamPos <= RANGE_CHUNK_SIZE) {
+        await waitForStream(begin, end, STREAM_WAIT_MS);
+        if (aborted) return;
+        if (store.has(begin, end)) { deliver(begin, end); return; }
+      }
+      try {
+        while (!aborted && !store.has(begin, end)) {
+          const miss = store.firstMissing(begin, end);
+          if (!miss) break;
+          await ensureRangeFetched(miss[0], miss[1]);
+        }
+        deliver(begin, end);
+      } catch (error) {
+        activeBegins.delete(begin);
+        if (!aborted) onRangeError?.(error);
+      }
+    }
+
+    return await new Promise((resolveInitial, rejectInitial) => {
+      const settleBytes = () => {
+        if (resolved) return;
+        resolved = true;
+        clearTimeout(graceTimer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
+        resolveInitial({ transport: null, bytes: store.buf });
+      };
+
+      const activateProgressive = async () => {
+        if (resolved || aborted || transport || activating) return;
+        if (store.streamPos < 4 || store.streamPos / total >= 0.65) return;
+        activating = true;
+        try {
+          checkPdfHeader(store.buf, store.streamPos);
+          const { lib } = await pdfjsReady;
+          if (resolved || aborted) return;
+          if (store.streamPos >= total) { settleBytes(); return; }
+          const initEnd = store.streamPos;
+          class HybridTransport extends lib.PDFDataRangeTransport {
+            constructor(len, initData) { super(len, initData); }
+            requestDataRange(begin, end) { handleRangeRequest(begin, end); }
+            abort() { aborted = true; activeBegins.clear(); streamWaiters.clear(); super.abort(); }
+          }
+          transport = new HybridTransport(total, store.buf.slice(0, initEnd));
+          resolved = true;
+          resolveInitial({ transport, total });
+        } finally {
+          activating = false;
+        }
+      };
+
+      const triggerProgressive = () => {
+        graceElapsed = true;
+        activateProgressive().catch((err) => { if (!resolved) { resolved = true; rejectInitial(err); } });
+      };
+      graceTimer = setTimeout(triggerProgressive, PROGRESSIVE_GRACE_MS);
+
+      async function pumpWithGrace(activeConn, expectedStart = 0) {
+        let skip = expectedStart;
+        await drainStream(activeConn, (value) => {
+          let chunk = value;
+          if (skip > 0) {
+            if (chunk.byteLength <= skip) { skip -= chunk.byteLength; return; }
+            chunk = chunk.subarray(skip);
+            skip = 0;
+          }
+          const written = store.write(store.streamPos, chunk);
+          store.streamPos += written;
+          if (store.streamPos >= 4) checkPdfHeader(store.buf, store.streamPos);
+          if (graceElapsed && !resolved && !transport) triggerProgressive();
+          if (transport && written > 0) {
+            transport.onDataProgressiveRead(store.buf.slice(store.streamPos - written, store.streamPos));
+          }
+          flushWaiters(false);
+          emitPct();
+        });
+      }
+
+      async function pumpResumable(activeConn, expectedStart = 0) {
+        try {
+          await pumpWithGrace(activeConn, expectedStart);
+        } catch (error) {
+          // A truncated TCP/HTTP stream throws inside reader.read() in browsers; keep received bytes
+          // and let the caller resume from store.streamPos unless nothing arrived or the PDF failed validation.
+          if (aborted || store.streamPos === 0 || (error && error.status && error.status < 500)) throw error;
+        }
+      }
+
+      (async () => {
+        try {
+          await pumpResumable(conn, 0);
+          let attempts = 0;
+          while (!aborted && store.streamPos < total && attempts < 3) {
+            attempts++;
+            const resumeFrom = store.streamPos;
+            try {
+              const resumeConn = await openWithStall(apiUrl(path), {
+                signal,
+                headers: { Range: `bytes=${resumeFrom}-${total - 1}` }
+              });
+              const isPartial = resumeConn.response.status === 206;
+              const cr = isPartial ? /^bytes (\d+)-/i.exec(resumeConn.response.headers.get("Content-Range") || "") : null;
+              const skip = cr ? Math.max(0, resumeFrom - Number(cr[1])) : (isPartial ? 0 : resumeFrom);
+              await pumpResumable(resumeConn, skip);
+            } catch (error) {
+              if (aborted || (error && error.status && error.status < 500) || attempts >= 3) throw error;
+            }
+          }
+          if (aborted) return;
+          if (store.streamPos < total) throw new Error(`Short read ${store.streamPos}/${total}`);
+          streamActive = false;
+          flushWaiters(true);
+          if (!resolved) {
+            settleBytes();
+            return;
+          }
+          transport.onDataProgressiveDone();
+          if (signal) signal.removeEventListener("abort", onParentAbort);
+          onComplete?.(store.buf);
+        } catch (error) {
+          streamActive = false;
+          streamFailed = true;
+          flushWaiters(true);
+          clearTimeout(graceTimer);
+          if (signal) signal.removeEventListener("abort", onParentAbort);
+          if (!resolved) {
+            resolved = true;
+            rejectInitial(error);
+          } else if (!aborted) {
+            onStreamStall?.(store.pct());
+          }
+        }
+      })();
+    });
+  }
+
+  async function fetchPdf(path, onProgress, { fresh = false, signal = null } = {}) {
+    const fetchOnce = async (forceFresh) => {
+      const conn = await openWithStall(apiUrl(path), { cache: forceFresh ? "reload" : "default", signal });
+      conn.reader = conn.response.body.getReader();
+      return await readFullStream(conn, onProgress);
+    };
+    try {
+      return await fetchOnce(fresh);
+    } catch (error) {
+      if ((signal && signal.aborted) || (error && error.status && error.status < 500)) throw error;
+      return fetchOnce(true);
+    }
+  }
+
+  function teardownDoc({ keepSeq = false } = {}) {
+    if (!keepSeq && R.rangeAbort) R.rangeAbort = null;
+    R.rangeFailCallbacks.clear();
+    swipe = null;
+    if (swipeRaf) { cancelAnimationFrame(swipeRaf); swipeRaf = 0; }
+    reader.dataset.zoomed = "0";
     if (R.download) { R.download.abort(); R.download = null; }
     R.renderSeq++;
+    R.opening = false;
+    R.streamDone = true;
     dropSpreads();
     if (R.observer) { R.observer.disconnect(); R.observer = null; }
     R.rendered.clear();
     scroller.innerHTML = "";
     spread.innerHTML = "";
-    if (R.doc) { try { R.doc.destroy(); } catch (_) {} }
+    if (R.task) { try { R.task.destroy(); } catch (_) {} }
+    R.task = null;
     R.doc = null;
     R.bytes = null;
     R.pages = 0;
     rPage.textContent = "";
+    updateBufferUi(0, { done: true });
     progressBar.style.width = "0";
     flipButtons.forEach((button) => { button.hidden = true; });
   }
@@ -835,13 +1271,14 @@
   }
 
   function layout() {
-    if (!R.doc) return;
+    if (!R.doc) return Promise.resolve();
     R.renderSeq++;
     dropSpreads();
     reader.dataset.mode = R.mode;
+    reader.dataset.zoomed = R.zoom > 1.01 ? "1" : "0";
     reader.style.setProperty("--nl-zoom", String(R.zoom));
-    if (R.mode === "scroll") buildScroll();
-    else buildSpread();
+    if (R.mode === "scroll") return buildScroll();
+    return buildSpread();
   }
 
   /* Scroll view: every page in a column, painted only while it is near the screen. */
@@ -865,6 +1302,13 @@
     scroller.innerHTML = "";
     scroller.append(frag);
     const seq = R.renderSeq;
+    const target = scroller.querySelector(`[data-page="${R.page}"]`) || scroller.querySelector(".nl-page");
+    let firstPaint = Promise.resolve();
+    if (target) {
+      const targetNum = Number(target.dataset.page);
+      R.rendered.add(targetNum);
+      firstPaint = paint(target.querySelector("canvas"), targetNum, target.clientWidth, seq);
+    }
     R.observer = new IntersectionObserver((records) => {
       for (const record of records) {
         const box = record.target;
@@ -878,9 +1322,9 @@
       }
     }, { root: stage, rootMargin: "120% 0px" });
     scroller.querySelectorAll(".nl-page").forEach((box) => R.observer.observe(box));
-    const target = scroller.querySelector(`[data-page="${R.page}"]`);
     stage.scrollTop = target && R.page > 1 ? target.offsetTop - 12 : 0;
     updatePageLabel();
+    return firstPaint;
   }
 
   function endCard() {
@@ -928,9 +1372,13 @@
       });
       const el = document.createElement("div");
       el.className = "nl-spread-inner";
+      el.dataset.gen = String(gen);
       el.append(...boxes);
-      const ready = Promise.all(boxes.map((box) => paint(box.querySelector("canvas"), Number(box.dataset.page), width, gen)));
-      entry = { key, pages, el, ready };
+      const pagePromises = boxes.map((box) => paint(box.querySelector("canvas"), Number(box.dataset.page), width, gen));
+      const targetIndex = Math.max(0, pages.indexOf(R.page));
+      const ready = Promise.all(pagePromises);
+      const targetReady = pagePromises[targetIndex] || ready;
+      entry = { key, pages, el, ready, targetReady };
       spreads.set(key, entry);
     }
     return entry;
@@ -944,7 +1392,18 @@
     }
   }
 
-  async function buildSpread(direction = 0) {
+  function resetSpreadStyle(el) {
+    if (!el) return;
+    el.classList.remove("nl-leaving", "is-dragging", "turn-next", "turn-prev", "leave-next", "leave-prev");
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.transformOrigin = "";
+    el.style.opacity = "";
+    el.style.top = "";
+    el.style.left = "";
+  }
+
+  async function buildSpread(direction = 0, { draggedEl = null } = {}) {
     scroller.hidden = true;
     if (R.observer) { R.observer.disconnect(); R.observer = null; }
     scroller.innerHTML = "";
@@ -953,20 +1412,47 @@
     const turnId = ++R.turnSeq;
     const pages = spreadPages();
     const entry = spreadFor(pages, gen);
-    // A painted spread swaps in at once; an unpainted one is shown after a moment and
-    // finishes in place, so a tap never feels ignored.
-    await Promise.race([entry.ready, new Promise((resolve) => setTimeout(resolve, 250))]);
+    // While opening progressively, wait for the target page before swapping spreads and warming neighbours.
+    await (R.opening
+      ? Promise.race([entry.ready, entry.targetReady.then(() => new Promise((resolve) => setTimeout(resolve, 120)))])
+      : Promise.race([entry.ready, new Promise((resolve) => setTimeout(resolve, 250))]));
     if (turnId !== R.turnSeq || gen !== R.renderSeq) return;
     const atEnd = pages[pages.length - 1] >= R.pages;
+    const prevEl = direction ? spread.querySelector(".nl-spread-inner:not(.nl-leaving)") : null;
+    const canKeepPrev = prevEl && prevEl !== entry.el && prevEl.dataset.gen === String(gen);
+    const prevRect = canKeepPrev ? { top: prevEl.offsetTop, left: prevEl.offsetLeft } : null;
     spread.innerHTML = "";
-    entry.el.classList.remove("turn-next", "turn-prev");
+    resetSpreadStyle(entry.el);
     spread.append(entry.el);
+    if (canKeepPrev && prevRect) {
+      prevEl.classList.remove("turn-next", "turn-prev", "leave-next", "leave-prev");
+      prevEl.classList.add("nl-leaving");
+      prevEl.style.top = `${prevRect.top}px`;
+      prevEl.style.left = `${prevRect.left}px`;
+      spread.append(prevEl);
+      if (draggedEl === prevEl) {
+        prevEl.style.transition = "transform 220ms cubic-bezier(.22, .68, .3, 1), opacity 220ms ease";
+        prevEl.style.transformOrigin = direction > 0 ? "0% 50%" : "100% 50%";
+        void prevEl.offsetWidth;
+        prevEl.style.transform = `perspective(1400px) translate3d(${direction > 0 ? "-36%" : "36%"}, 0, 0) rotateY(${direction > 0 ? "-15deg" : "15deg"})`;
+        prevEl.style.opacity = "0";
+      } else {
+        void prevEl.offsetWidth;
+        prevEl.classList.add(direction > 0 ? "leave-next" : "leave-prev");
+      }
+      setTimeout(() => {
+        if (prevEl.classList.contains("nl-leaving")) {
+          resetSpreadStyle(prevEl);
+          prevEl.remove();
+        }
+      }, 270);
+    }
     if (atEnd) spread.append(endCard());
     if (direction) {
       void entry.el.offsetWidth;
       entry.el.classList.add(direction > 0 ? "turn-next" : "turn-prev");
     }
-    flipButtons.forEach((button) => { button.hidden = false; });
+    flipButtons.forEach((button) => { button.hidden = Boolean(R.opening); });
     flipButtons[0].disabled = pages[0] <= 1;
     flipButtons[1].disabled = atEnd;
     updatePageLabel();
@@ -989,28 +1475,44 @@
       try { await previous.promise; } catch (_) {}
     }
     if (seq !== R.renderSeq || !R.doc) return;
-    let page;
-    try { page = await R.doc.getPage(n); } catch (_) { return; }
-    if (seq !== R.renderSeq) return;
-    const base = page.getViewport({ scale: 1 });
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let scale = (cssWidth / base.width) * dpr;
-    // Phones run out of canvas memory long before they run out of pixels to show.
-    const limit = 5e6;
-    if (base.width * base.height * scale * scale > limit) scale = Math.sqrt(limit / (base.width * base.height));
-    const viewport = page.getViewport({ scale });
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    const task = page.render({ canvas, viewport });
-    renderTasks.set(canvas, task);
+    const box = canvas.parentElement;
+    box?.classList.remove("is-error");
+    let onFail = null;
+    let task = null;
+    const rangeFail = new Promise((_, reject) => {
+      onFail = (err) => reject(err);
+      R.rangeFailCallbacks.add(onFail);
+    });
     try {
-      await task.promise;
-      canvas.parentElement?.classList.add("is-painted");
-    } catch (_) {
-      /* cancelled by a newer paint */
+      const page = await Promise.race([R.doc.getPage(n), rangeFail]);
+      if (seq !== R.renderSeq) return;
+      const base = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let scale = (cssWidth / base.width) * dpr;
+      // Phones run out of canvas memory long before they run out of pixels to show.
+      const limit = 5e6;
+      if (base.width * base.height * scale * scale > limit) scale = Math.sqrt(limit / (base.width * base.height));
+      const viewport = page.getViewport({ scale });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      task = page.render({ canvas, viewport });
+      renderTasks.set(canvas, task);
+      await Promise.race([task.promise, rangeFail]);
+      box?.classList.add("is-painted");
+    } catch (error) {
+      if (task) task.cancel();
+      if (seq === R.renderSeq && R.doc && error?.name !== "RenderingCancelledException") markPageFailed(box, n);
     } finally {
-      if (renderTasks.get(canvas) === task) renderTasks.delete(canvas);
+      R.rangeFailCallbacks.delete(onFail);
+      if (task && renderTasks.get(canvas) === task) renderTasks.delete(canvas);
     }
+  }
+
+  function markPageFailed(box, n) {
+    if (!box) return;
+    box.classList.add("is-error");
+    const label = box.querySelector(".nl-page-num");
+    if (label) label.innerHTML = `<button class="nl-page-retry" type="button" data-nl-retry-page="${n}">Page ${n} could not load<span>Try again</span></button>`;
   }
 
   function release(canvas) {
@@ -1055,7 +1557,16 @@
     saveTimer = setTimeout(() => { if (R.book && R.items[R.index]) remember(R.book, R.items[R.index].code, R.page); }, 600);
   }
 
-  function turn(delta) {
+  function canTurn(delta) {
+    if (!R.doc || R.mode !== "book") return false;
+    const step = twoUp() ? 2 : 1;
+    const current = spreadPages()[0];
+    const next = current + delta * step;
+    if (next >= 1 && next <= R.pages) return true;
+    return delta > 0 && current + step > R.pages && Boolean(R.items[R.index + 1]);
+  }
+
+  function turn(delta, opts) {
     if (!R.doc) return;
     if (R.mode === "scroll") {
       stage.scrollBy({ top: delta * stage.clientHeight * 0.9, behavior: "smooth" });
@@ -1070,12 +1581,12 @@
     }
     R.page = next;
     savePage();
-    buildSpread(delta);
+    buildSpread(delta, opts);
   }
 
   function prefetchNext() {
     const next = R.items[R.index + 1];
-    if (!next || bytesCache.has(next.path) || navigator.connection?.saveData) return;
+    if (!R.streamDone || !next || bytesCache.has(next.path) || navigator.connection?.saveData) return;
     fetchPdf(next.path, () => {}).then((bytes) => cacheBytes(next.path, bytes)).catch(() => {});
   }
 
@@ -1089,18 +1600,18 @@
   function downloadChapter() {
     const item = R.items[R.index];
     if (!item) return;
-    if (!R.bytes) {
-      window.open(fullUrl(item.path), "_blank", "noopener");
-      return;
-    }
     const name = (R.book ? `${R.book.title} - ${classLabel(R.book.cls)} - ${item.label}` : item.label).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([R.bytes], { type: "application/pdf" }));
+    if (R.bytes) {
+      link.href = URL.createObjectURL(new Blob([R.bytes], { type: "application/pdf" }));
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    } else {
+      link.href = apiUrl(item.path);
+    }
     link.download = `${name}.pdf`;
     document.body.append(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
   }
 
   function closeReaderUi() {
@@ -1146,29 +1657,102 @@
   $("[data-nl-download]", reader).addEventListener("click", downloadChapter);
   flipButtons.forEach((button) => button.addEventListener("click", () => turn(Number(button.dataset.nlFlip))));
 
+  let lastPointerType = "mouse";
+  let suppressMouseClick = false;
   reader.addEventListener("click", (event) => {
+    const retryPage = event.target.closest("[data-nl-retry-page]");
+    if (retryPage) { loadChapter(R.index, { page: Number(retryPage.dataset.nlRetryPage) || R.page, fresh: true }); return; }
     if (event.target.closest("[data-nl-next-chapter]")) { loadChapter(R.index + 1); return; }
     if (event.target.closest("[data-nl-reader-done]")) { closeReader(); return; }
     if (event.target.closest("[data-nl-retry]")) { loadChapter(R.index, { fresh: true }); return; }
-    // In book view a tap on the left or right third of the stage turns the page.
-    if (R.mode === "book" && R.doc && event.target.closest(".nl-spread-inner")) {
+    if (suppressMouseClick) { suppressMouseClick = false; return; }
+    // Desktop mouse clicks on left/right thirds turn pages; touch devices use finger slide instead.
+    if (R.mode === "book" && R.doc && lastPointerType === "mouse" && event.target.closest(".nl-spread-inner")) {
       const x = event.clientX / stage.clientWidth;
       if (x < 0.33) turn(-1);
       else if (x > 0.67) turn(1);
     }
   });
 
-  let swipe = null;
+  function renderDragTransform(el, dx, dir) {
+    if (!el) return;
+    const effDx = canTurn(dir) ? dx * 0.92 : dx * 0.25;
+    const width = Math.max(240, el.offsetWidth || stage.clientWidth);
+    const pct = Math.max(-1, Math.min(1, effDx / width));
+    const deg = pct * 14;
+    el.classList.add("is-dragging");
+    el.style.transition = "none";
+    el.style.transformOrigin = pct < 0 ? "0% 50%" : "100% 50%";
+    el.style.transform = `perspective(1400px) translate3d(${effDx.toFixed(1)}px, 0, 0) rotateY(${deg.toFixed(2)}deg)`;
+    el.style.opacity = String(Math.max(0.45, 1 - Math.abs(pct) * 0.42));
+  }
+
+  function applySwipeFrame() {
+    swipeRaf = 0;
+    if (!swipe || swipe.locked !== "horizontal" || !swipe.el) return;
+    renderDragTransform(swipe.el, swipe.dx, swipe.dx < 0 ? 1 : -1);
+  }
+
+  function snapBackSwipe(el) {
+    if (!el) return;
+    el.style.transition = "transform 220ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease";
+    el.style.transform = "";
+    el.style.opacity = "";
+    setTimeout(() => {
+      if (el.isConnected && !el.classList.contains("nl-leaving")) resetSpreadStyle(el);
+    }, 240);
+  }
+
   stage.addEventListener("pointerdown", (event) => {
-    if (R.mode === "book" && event.pointerType !== "mouse") swipe = { x: event.clientX, y: event.clientY, t: Date.now() };
+    lastPointerType = event.pointerType || "mouse";
+    if (R.mode !== "book" || !R.doc || event.pointerType === "mouse" || R.zoom > 1.01) return;
+    if (event.target.closest("button, a, select, input")) return;
+    const el = spread.querySelector(".nl-spread-inner:not(.nl-leaving)");
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastT: Date.now(), dx: 0, vx: 0, locked: null, el };
   });
-  stage.addEventListener("pointerup", (event) => {
-    if (!swipe) return;
+
+  stage.addEventListener("pointermove", (event) => {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const now = Date.now();
+    const dt = Math.max(1, now - swipe.lastT);
+    swipe.vx = (event.clientX - swipe.lastX) / dt;
+    swipe.lastX = event.clientX;
+    swipe.lastT = now;
     const dx = event.clientX - swipe.x;
     const dy = event.clientY - swipe.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - swipe.t < 600) turn(dx < 0 ? 1 : -1);
-    swipe = null;
+    swipe.dx = dx;
+    if (!swipe.locked) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx) * 1.15) { swipe = null; return; }
+      swipe.locked = "horizontal";
+      if (swipe.el) swipe.el.classList.remove("turn-next", "turn-prev");
+      try { stage.setPointerCapture(event.pointerId); } catch (_) {}
+    }
+    if (!swipeRaf) swipeRaf = requestAnimationFrame(applySwipeFrame);
   });
+
+  function endSwipe(event) {
+    if (!swipe || event.pointerId !== swipe.id) return;
+    const active = swipe;
+    swipe = null;
+    if (swipeRaf) { cancelAnimationFrame(swipeRaf); swipeRaf = 0; }
+    try { if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId); } catch (_) {}
+    if (active.locked !== "horizontal") return;
+    suppressMouseClick = true;
+    const dx = active.dx;
+    const dir = dx < 0 ? 1 : -1;
+    const width = Math.max(240, active.el?.offsetWidth || stage.clientWidth);
+    const committed = event.type === "pointerup" && (Math.abs(dx) > Math.min(84, width * 0.2) || (Math.abs(dx) > 28 && Math.abs(active.vx) > 0.35)) && canTurn(dir);
+    if (committed) {
+      if (active.el && !active.el.style.transform) renderDragTransform(active.el, dx, dir);
+      turn(dir, { draggedEl: active.el });
+    } else {
+      snapBackSwipe(active.el);
+    }
+  }
+
+  stage.addEventListener("pointerup", endSwipe);
+  stage.addEventListener("pointercancel", endSwipe);
 
   reader.addEventListener("keydown", (event) => {
     if (event.target.closest("select, input")) return;
