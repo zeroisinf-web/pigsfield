@@ -42,7 +42,7 @@
     pigbang: "js/data/pigbang.js?v=9395c3e9ca34",
     govt: "js/data/govt.js?v=05e292fad015",
     ncert: "js/data/ncert.js?v=6c65c96851fa",
-    rajasthan: "js/data/rajasthan.js?v=10c6b7384790"
+    rajasthan: "js/data/rajasthan.js?v=51f64fd869cd"
   };
 
   const dataPages = {

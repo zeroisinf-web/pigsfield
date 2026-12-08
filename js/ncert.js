@@ -104,7 +104,7 @@
   for (const [code, cls, subject, language, title, cover, items, extras, source, alias] of RAJASTHAN?.books || []) {
     const book = {
       shelf: "rajasthan", code, cls, title, subject, language, source, alias: alias || "",
-      board: source === "rbse" ? "RBSE" : "RSCERT", cover: cover ? rjFile(cover) : "",
+      board: source === "rbse" ? "RBSE" : "RSCERT", cover: cover || "",
       rjItems: items, rjExtras: extras, chapterCount: items.length, rawExtras: []
     };
     book.key = `rajasthan:${code}`;
@@ -163,8 +163,10 @@
     return `https://diksha.gov.in/play/${book.rjExtras.length || book.rjItems.length > 1 ? "collection" : "content"}/${book.source}`;
   }
   /** A cover image, or nothing (RBSE publishes none): the tinted title tile shows instead. */
+  // A Rajasthan cover is Pigsfield's own file (assets/rajasthan/, from tools/rajasthan-covers.py).
+  const coverSrc = (book) => (book.shelf === "rajasthan" ? `../${book.cover}` : apiUrl(coverPath(book)));
   const coverImg = (book, width, height, alt = "", lazy = true) => (coverPath(book)
-    ? `<img src="${esc(apiUrl(coverPath(book)))}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async" width="${width}" height="${height}" referrerpolicy="no-referrer">`
+    ? `<img src="${esc(coverSrc(book))}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async" width="${width}" height="${height}" referrerpolicy="no-referrer">`
     : "");
   const langName = (name) => {
     const [, native] = LANGUAGES[name] || [];
@@ -418,17 +420,32 @@
     const progress = progressFor(book);
     const chapter = progress && contents(book).find((item) => item.code === progress.ch);
     const meta = [showClass || state.where === "all" || state.where === "rajasthan" || state.q ? classLabel(book.cls) : "", book.subject, book.language === book.subject ? "" : book.language, state.q ? book.board : ""].filter(Boolean).join(" · ");
-    // An RBSE book is its PDF on RBSE's site, so its card opens that in one tap and says so.
-    const link = book.offsite
-      ? `<a class="nl-book" href="${esc(fullUrl(contents(book)[0].path))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${book.title}, ${meta}. PDF on RBSE's site`)}">`
-      : `<a class="nl-book" href="${esc(urlFor({ book: book.code }))}" data-nl-book="${esc(book.code)}">`;
-    return link
+    if (book.offsite) return offsiteCard(book, meta);
+    return `<a class="nl-book" href="${esc(urlFor({ book: book.code }))}" data-nl-book="${esc(book.code)}">`
       + `<span class="nl-cover" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b><small>${esc(classLabel(book.cls))}</small></span>`
       + coverImg(book, 240, 320)
-      + (book.offsite ? `<span class="nl-badge nl-badge-end">${icon(ICON.external)}PDF</span>` : "")
       + `${chapter ? `<span class="nl-badge">${esc(chapter.n ? `Ch ${chapter.n}` : chapter.label)}</span>` : ""}</span>`
       + `<span class="nl-book-title">${esc(book.title)}</span><span class="nl-book-meta">${esc(meta)}</span></a>`;
   }
+
+  /** RBSE publishes no cover images, so its books get a drawn one: board, title, class. */
+  const madeCover = (book, size = "", inside = "") => `<span class="nl-cover nl-cover-made${size}" style="--nl-hue:${hue(book.subject)}">`
+    + `<small aria-hidden="true">${esc(book.board)}</small><b aria-hidden="true">${esc(book.title)}</b><small aria-hidden="true">${esc(classLabel(book.cls))}</small>${inside}</span>`;
+
+  /** An RBSE book is its PDF on RBSE's site. The card opens it; on the cover, a read symbol
+   *  marks that, and a download button beside it saves the PDF (where the browser allows a
+   *  download from another site). The button sits outside the card link, over the cover. */
+  function offsiteCard(book, meta) {
+    const pdf = fullUrl(contents(book)[0].path);
+    return `<div class="nl-book-wrap">`
+      + `<a class="nl-book" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`Read ${book.title}, ${meta}, PDF on RBSE's site`)}">`
+      + madeCover(book, "", `<span class="nl-cover-act nl-cover-read" title="Read">${icon(ICON.read)}</span>`)
+      + `<span class="nl-book-title">${esc(book.title)}</span><span class="nl-book-meta">${esc(meta)}</span></a>`
+      + `<a class="nl-cover-act nl-cover-dl" href="${esc(pdf)}" download target="_blank" rel="noopener noreferrer" title="Download" aria-label="${esc(`Download ${book.title} PDF`)}">${icon(ICON.download)}</a>`
+      + `</div>`;
+  }
+
+
 
   function renderRecent() {
     const slot = $("[data-nl-recent]", home);
@@ -578,7 +595,7 @@
       go({ where: "all", rjc: "", subject: "", section: "", q: "" }, { push: true });
       return;
     }
-    const tile = target.closest(".nl-class, .nl-shelf, .nl-collection");
+    const tile = target.closest("a.nl-class, a.nl-shelf, a.nl-collection, a[data-nl-shelf-link]");
     if (tile) {
       event.preventDefault();
       const params = new URL(tile.href).searchParams;
@@ -688,7 +705,8 @@
 
     sheetTitle.textContent = book.title;
     sheetBody.innerHTML = `<div class="nl-sheet-head">`
-      + `<span class="nl-cover nl-cover-md" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span>${coverImg(book, 240, 320, `Cover of ${book.title}`, false)}</span>`
+      + (book.offsite ? madeCover(book, " nl-cover-md")
+        : `<span class="nl-cover nl-cover-md" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span>${coverImg(book, 240, 320, `Cover of ${book.title}`, false)}</span>`)
       + `<div class="nl-sheet-info"><p class="nl-sheet-meta">${esc([classLabel(book.cls), book.subject, book.language === book.subject ? "" : langName(book.language), rajasthan ? book.board : ""].filter(Boolean).join(" · "))}</p>`
       + `<div class="nl-sheet-actions">`
       + (offsite ? `<a class="button" href="${esc(offsite)}" target="_blank" rel="noopener noreferrer">${icon(ICON.external)}Open on RBSE's site</a>`

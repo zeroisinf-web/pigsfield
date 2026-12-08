@@ -112,7 +112,14 @@ test("every file in the Rajasthan catalogue passes the route; RBSE's stay links"
   const asked = (file) => `diksha:${file.replace(/^a\//, "content/assets/")}`;
   let dikshaFiles = 0;
   for (const [code, , , , , cover, items, extras, source] of books) {
-    for (const [, file] of [...items, ...extras, ...(cover ? [["cover", cover]] : [])]) {
+    // Covers are Pigsfield's own WebP files (tools/rajasthan-covers.py); RBSE publishes none.
+    if (source === "rbse") assert.equal(cover, "", `${code}: RBSE books have the drawn cover`);
+    else {
+      const file = readFileSync(new URL(`../${cover.replace(/\?v=\w+$/, "")}`, import.meta.url));
+      assert.match(cover, /^assets\/rajasthan\/\w+\.webp(\?v=\w+)?$/, `${code}: cover path`);
+      assert.equal(file.subarray(8, 12).toString(), "WEBP", `${code}: cover is a WebP`);
+    }
+    for (const [, file] of [...items, ...extras]) {
       if (source === "rbse") {
         assert.match(file, /^rbse:books-2019\/books-20\d\d\/[\w]+\/[\w.-]+\.pdf$/i, `${code}: ${file}`);
         assert.equal(ncertTarget(file), null, `${code}: RBSE files are not proxied`);
@@ -122,7 +129,7 @@ test("every file in the Rajasthan catalogue passes the route; RBSE's stay links"
       }
     }
   }
-  assert.ok(dikshaFiles > 300, "lessons, whole books, guides and covers");
+  assert.ok(dikshaFiles > 280, "lessons, whole books and guides");
   assert.equal(files.diksha, DIKSHA_FILES);
 });
 
