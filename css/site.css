@@ -904,6 +904,8 @@ body[data-page="watch"] {
 .topic-item-head { display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: .7rem; margin-bottom: .35rem; }
 .topic-symbol { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--line); border-radius: .8rem; background: var(--paper); font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 1.25rem; line-height: 1; }
 .topic-item h3 { margin: 0; font-size: 1.15rem; }
+.topic-item[data-featured], [data-theme="dark"] .topic-item[data-featured] { border: 2px solid color-mix(in srgb, var(--saffron) 60%, var(--line)); background: linear-gradient(150deg, color-mix(in srgb, var(--saffron) 14%, var(--paper-strong)), var(--paper-strong) 70%); }
+.topic-item-badge { align-self: flex-start; margin-bottom: .55rem; padding: .15rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--saffron) 20%, var(--paper-strong)); color: color-mix(in srgb, var(--saffron) 70%, var(--ink)); font-size: .75rem; font-weight: 700; letter-spacing: .02em; }
 .topic-item p { max-width: 70ch; margin-bottom: .75rem; color: var(--ink-soft); font-size: .95rem; }
 .topic-item .card-tool { display: none; flex: 0 0 auto; }
 .js-ready .topic-item .card-tool { display: grid; }

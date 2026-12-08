@@ -141,20 +141,33 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "DIY Science from Daily Objects (18 Languages) - DIY science videos using everyday objects in 18 Indian languages — YouTube channel",
+       "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "resourceId": "arvind-gupta-toys-1-1-8",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
-          "https://www.arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
+         "label": "Download (288 MB)",
+         "urls": [
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
+         ]
+        }
+       ]
+      },
+      {
+       "title": "Purnima Bharat",
+       "desc": "Hindi Education Channel - Hindi education YouTube channel for primary and middle school students",
+       "resourceId": "purnima-bharat-nursery",
+       "links": [
+        {
          "label": "YouTube",
          "urls": [
-          "https://youtube.com/@arvindguptatoys",
           "https://www.youtube.com/@purnimabharat2467/playlists"
          ]
         }
@@ -504,19 +517,20 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "DIY Science, Class 6–8 Level - DIY science experiment videos using everyday objects for Class 6–8 level",
+       "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
-          "https://www.arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
-         "label": "YouTube",
+         "label": "Download (288 MB)",
          "urls": [
-          "https://youtube.com/@arvindguptatoys"
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
         }
        ]
@@ -1134,19 +1148,20 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "Science Experiments - DIY science experiment YouTube channel using everyday household objects",
+       "title": "Arvind Gupta Toys from Trash",
+       "featured": true,
+       "desc": "Turn trash into science toys: 1,243 hands-on activities, chapter by chapter, with videos.",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
-          "http://arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
-         "label": "YouTube",
+         "label": "Download (288 MB)",
          "urls": [
-          "https://youtube.com/@arvindguptatoys"
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
         }
        ]

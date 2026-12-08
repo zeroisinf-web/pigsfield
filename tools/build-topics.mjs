@@ -260,7 +260,10 @@ export function topicPayload(source) {
         ...((item.links || []).some((link) => link.name)
           ? { names: (item.links || []).flatMap((link) => (link.urls || []).map(() => (link.name ? { name: link.name, tag: link.tag || "" } : null))) }
           : {}),
-        ...(item.symbol ? { symbol: item.symbol } : {})
+        ...(item.symbol ? { symbol: item.symbol } : {}),
+        // A featured resource is pinned to the top of every page it appears on and drawn
+        // highlighted. Its id is computed above, before the reordering, so it never moves.
+        ...(item.featured ? { featured: true } : {})
       };
     })
   );
@@ -384,11 +387,13 @@ function hasRightsCard(item) {
 }
 
 function renderResources(source, hindi = false) {
-  return topicPayload(source)
+  const items = topicPayload(source);
+  return [...items.filter((item) => item.featured), ...items.filter((item) => !item.featured)]
     .map((item) => {
       const image = hasRightsCard(item) ? `<button class="card-tool card-image" type="button" data-rights-card aria-label="${esc(hindi ? `${item.title} को फ़ोटो कार्ड के रूप में साझा करें` : `Share ${item.title} as an image`)}" title="फ़ोटो कार्ड"></button>` : "";
       const share = `<span class="card-tools">${image}<button class="card-tool card-share" type="button" data-share="${esc(item.id)}" data-share-title="${esc(item.title)}" aria-label="${esc(hindi ? `${item.title} साझा करें` : `Share ${item.title}`)}"></button></span>`;
-      return `<article class="topic-item" id="${esc(item.id)}"><div class="topic-item-head"><span class="topic-symbol" aria-hidden="true">${resourceSymbol(item)}</span><h3${langAttr(item.title)}>${esc(item.title)}</h3>${share}</div>${item.desc ? `<p${langAttr(item.desc)}>${esc(item.desc)}</p>` : ""}${item.warning ? `<p class="resource-warning" role="note"${langAttr(item.warning)}>${esc(item.warning)}</p>` : ""}${renderSources(item)}${renderExtra(item.extra, hindi)}</article>`;
+      const badge = item.featured ? `<span class="topic-item-badge">${hindi ? "विशेष" : "Featured"}</span>` : "";
+      return `<article class="topic-item"${item.featured ? " data-featured" : ""} id="${esc(item.id)}">${badge}<div class="topic-item-head"><span class="topic-symbol" aria-hidden="true">${resourceSymbol(item)}</span><h3${langAttr(item.title)}>${esc(item.title)}</h3>${share}</div>${item.desc ? `<p${langAttr(item.desc)}>${esc(item.desc)}</p>` : ""}${item.warning ? `<p class="resource-warning" role="note"${langAttr(item.warning)}>${esc(item.warning)}</p>` : ""}${renderSources(item)}${renderExtra(item.extra, hindi)}</article>`;
     })
     .join("\n        ");
 }

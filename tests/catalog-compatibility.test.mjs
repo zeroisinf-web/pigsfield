@@ -78,7 +78,9 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
   // StoryWeaver and Literacy Cloud into Read Along's card (-4); the rest keep their old ids.
   // Its apps, Hindi lessons, animated science, study help and rhymes channels became five
   // named cards (-12), each keeping the id of its first member.
-  assert.equal(checked, 276, "every resource that has a page of its own must keep its id");
+  // 2026-12-08: Purnima Bharat moved out of the Nursery to Class 5 Arvind Gupta card into a
+  // card of its own (+1, id purnima-bharat-nursery).
+  assert.equal(checked, 277, "every resource that has a page of its own must keep its id");
 });
 
 test("every topic card shares a link to its own anchor", () => {
