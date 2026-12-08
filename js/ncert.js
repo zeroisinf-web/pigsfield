@@ -370,8 +370,11 @@
 
   function renderShelf() {
     const pool = shelfBooks();
-    if (state.lang !== "all" && state.lang !== "hi-en" && !pool.some((book) => matchesLanguage(book))) state.lang = "hi-en";
-    let inLanguage = pool.filter((book) => matchesLanguage(book));
+    // Rajasthan's language books (Sanskrit, Gujarati, Urdu...) are subjects of their own, not
+    // translations of a Hindi or English book, so that shelf lists every language.
+    const rajasthan = state.where === "rajasthan";
+    if (!rajasthan && state.lang !== "all" && state.lang !== "hi-en" && !pool.some((book) => matchesLanguage(book))) state.lang = "hi-en";
+    let inLanguage = rajasthan ? pool : pool.filter((book) => matchesLanguage(book));
     if (!inLanguage.length && pool.length) {
       // Vocational and third-language shelves have no Hindi + English pair for every book.
       inLanguage = pool;
@@ -381,11 +384,10 @@
     const list = sortBooks(inLanguage.filter((book) => !state.subject || book.subject === state.subject));
 
     const subjectPick = pickHtml("subject", "Subject", `<option value="">All subjects</option>${subjects.map((subject) => `<option value="${esc(subject)}"${state.subject === subject ? " selected" : ""}>${esc(subject)}</option>`).join("")}`);
-    const rajasthan = state.where === "rajasthan";
     const rangePick = rajasthan
       ? pickHtml("rjc", "Classes", `<option value="">All classes</option>${RJ_RANGES.map(([value, label]) => `<option value="${value}"${state.rjc === value ? " selected" : ""}>${label}</option>`).join("")}`)
       : "";
-    let html = toolbar(rangePick + pickHtml("lang", "Language", languageOptions(pool)) + subjectPick);
+    let html = toolbar(rangePick + (rajasthan ? "" : pickHtml("lang", "Language", languageOptions(pool))) + subjectPick);
     if (rajasthan) {
       html += `<p class="nl-intro">Rajasthan's own textbooks: RSCERT's books for Class 1 to 8, read here from <a href="https://diksha.gov.in/" target="_blank" rel="noopener noreferrer">DIKSHA</a>, and the Rajasthan-only books for Class 9 to 12 from <a href="${esc(RAJASTHAN.files.rbseList)}" target="_blank" rel="noopener noreferrer">RBSE's book list</a>, which open on RBSE's site. Every other subject uses the NCERT book on the <a href="?class=all" data-nl-class-link>class shelves</a>.</p>`;
     }
@@ -416,9 +418,14 @@
     const progress = progressFor(book);
     const chapter = progress && contents(book).find((item) => item.code === progress.ch);
     const meta = [showClass || state.where === "all" || state.where === "rajasthan" || state.q ? classLabel(book.cls) : "", book.subject, book.language === book.subject ? "" : book.language, state.q ? book.board : ""].filter(Boolean).join(" · ");
-    return `<a class="nl-book" href="${esc(urlFor({ book: book.code }))}" data-nl-book="${esc(book.code)}">`
+    // An RBSE book is its PDF on RBSE's site, so its card opens that in one tap and says so.
+    const link = book.offsite
+      ? `<a class="nl-book" href="${esc(fullUrl(contents(book)[0].path))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${book.title}, ${meta}. PDF on RBSE's site`)}">`
+      : `<a class="nl-book" href="${esc(urlFor({ book: book.code }))}" data-nl-book="${esc(book.code)}">`;
+    return link
       + `<span class="nl-cover" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b><small>${esc(classLabel(book.cls))}</small></span>`
       + coverImg(book, 240, 320)
+      + (book.offsite ? `<span class="nl-badge nl-badge-end">${icon(ICON.external)}PDF</span>` : "")
       + `${chapter ? `<span class="nl-badge">${esc(chapter.n ? `Ch ${chapter.n}` : chapter.label)}</span>` : ""}</span>`
       + `<span class="nl-book-title">${esc(book.title)}</span><span class="nl-book-meta">${esc(meta)}</span></a>`;
   }

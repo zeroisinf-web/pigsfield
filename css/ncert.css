@@ -85,6 +85,8 @@
 .nl-cover-sm .nl-cover-fallback b { font-size: .5rem; -webkit-line-clamp: 4; }
 .nl-cover-md { width: 100%; }
 .nl-badge { position: absolute; bottom: .45rem; left: .45rem; padding: .1rem .5rem; border-radius: var(--radius-pill); background: rgba(13, 14, 16, .78); color: #fff; font-size: .7rem; font-weight: 600; letter-spacing: .01em; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.nl-badge-end { left: auto; right: .45rem; display: inline-flex; align-items: center; gap: .25rem; }
+.nl-badge-end .ui-icon { width: .8rem; height: .8rem; }
 
 /* ---------- Rows (other publications, named chapters) ---------- */
 .nl-rows { margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); list-style: none; }
