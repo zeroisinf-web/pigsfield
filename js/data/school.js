@@ -141,14 +141,20 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "DIY Science from Daily Objects (18 Languages) - DIY science videos using everyday objects in 18 Indian languages — YouTube channel",
+       "title": "Arvind Gupta Toys from Trash",
+       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "resourceId": "arvind-gupta-toys-1-1-8",
        "links": [
         {
          "label": "Web",
          "urls": [
-          "https://www.arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
+         ]
+        },
+        {
+         "label": "Offline download (288 MB)",
+         "urls": [
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
         },
         {
@@ -504,13 +510,19 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "DIY Science, Class 6–8 Level - DIY science experiment videos using everyday objects for Class 6–8 level",
+       "title": "Arvind Gupta Toys from Trash",
+       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
          "label": "Web",
          "urls": [
-          "https://www.arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
+         ]
+        },
+        {
+         "label": "Offline download (288 MB)",
+         "urls": [
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
         },
         {
@@ -1134,13 +1146,19 @@ window.PF_DATA.school = {
        ]
       },
       {
-       "title": "Arvind Gupta Toys",
-       "desc": "Science Experiments - DIY science experiment YouTube channel using everyday household objects",
+       "title": "Arvind Gupta Toys from Trash",
+       "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
          "label": "Web",
          "urls": [
-          "http://arvindguptatoys.com/"
+          "https://zeroisinf-web.github.io/toys-from-trash/"
+         ]
+        },
+        {
+         "label": "Offline download (288 MB)",
+         "urls": [
+          "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
         },
         {
