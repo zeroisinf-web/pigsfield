@@ -432,17 +432,19 @@
   const madeCover = (book, size = "", inside = "") => `<span class="nl-cover nl-cover-made${size}" style="--nl-hue:${hue(book.subject)}">`
     + `<small aria-hidden="true">${esc(book.board)}</small><b aria-hidden="true">${esc(book.title)}</b><small aria-hidden="true">${esc(classLabel(book.cls))}</small>${inside}</span>`;
 
-  /** An RBSE book is its PDF on RBSE's site: the card opens it, and a button beside it
-   *  downloads it (where the browser allows a download from another site). */
+  /** An RBSE book is its PDF on RBSE's site. The card opens it; on the cover, a read symbol
+   *  marks that, and a download button beside it saves the PDF (where the browser allows a
+   *  download from another site). The button sits outside the card link, over the cover. */
   function offsiteCard(book, meta) {
     const pdf = fullUrl(contents(book)[0].path);
     return `<div class="nl-book-wrap">`
-      + `<a class="nl-book" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`Open ${book.title}, ${meta}, PDF on RBSE's site`)}">`
-      + madeCover(book, "", `<span class="nl-badge">${icon(ICON.external)}Open PDF</span>`)
+      + `<a class="nl-book" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`Read ${book.title}, ${meta}, PDF on RBSE's site`)}">`
+      + madeCover(book, "", `<span class="nl-cover-act nl-cover-read" title="Read">${icon(ICON.read)}</span>`)
       + `<span class="nl-book-title">${esc(book.title)}</span><span class="nl-book-meta">${esc(meta)}</span></a>`
-      + `<a class="nl-book-dl" href="${esc(pdf)}" download target="_blank" rel="noopener noreferrer" aria-label="${esc(`Download ${book.title} PDF`)}">${icon(ICON.download)}Download</a>`
+      + `<a class="nl-cover-act nl-cover-dl" href="${esc(pdf)}" download target="_blank" rel="noopener noreferrer" title="Download" aria-label="${esc(`Download ${book.title} PDF`)}">${icon(ICON.download)}</a>`
       + `</div>`;
   }
+
 
 
   function renderRecent() {
