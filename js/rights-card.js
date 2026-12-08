@@ -13,7 +13,7 @@
   const W = 1080;
   const H = 1350;
   const PAD = 72;
-  const FONT = '"Google Sans Flex", "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif';
+  const FONT = '"Mukta", "Noto Sans Devanagari", "Nirmala UI", Mangal, system-ui, sans-serif';
   const INK = "#17202c";
   const GREEN = "#0a4a3d";
   const ORANGE = "#f2542d";
@@ -157,7 +157,7 @@
 
   PF.rightsCard = async function (article) {
     if (!article) return;
-    try { await document.fonts.load(`800 40px "Google Sans Flex"`); } catch (_) {}
+    try { await Promise.all([document.fonts.load(`700 40px "Mukta"`), document.fonts.load(`600 40px "Mukta"`, "अ")]); } catch (_) {}
     const { canvas, title } = draw(article);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     if (!blob) { PF.toast("The image card could not be drawn in this browser."); return; }

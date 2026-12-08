@@ -78,6 +78,14 @@ test("the navigation shell stays small enough for a fast first visit", () => {
   // site actually paints (opsz 12-120, wght 400-900) it is 83.6 KiB and renders
   // pixel-identically. This budget stops a future re-export shipping the full axes again.
   withinBudget("assets/google-sans-flex-latin.woff2", { raw: 90 * 1024, gzip: 90 * 1024, brotli: 90 * 1024 });
+  // Mukta is the interface face. Latin weights are static subsets (two are preloaded);
+  // Devanagari is fetched only when a page paints Hindi, through unicode-range.
+  for (const weight of [400, 500, 600, 700]) {
+    withinBudget(`assets/mukta-latin-${weight}.woff2`, { raw: 24 * 1024, gzip: 24 * 1024, brotli: 24 * 1024 });
+  }
+  for (const weight of [400, 600]) {
+    withinBudget(`assets/mukta-devanagari-${weight}.woff2`, { raw: 104 * 1024, gzip: 104 * 1024, brotli: 104 * 1024 });
+  }
   withinBudget("assets/pigsfield-logo-ui.webp", { raw: 12 * 1024, gzip: 12 * 1024, brotli: 12 * 1024 });
   withinBudget("assets/pigbang-logo-nav.webp", { raw: 8 * 1024, gzip: 8 * 1024, brotli: 8 * 1024 });
   withinBudget("assets/pigbang-logo-display.webp", { raw: 14 * 1024, gzip: 14 * 1024, brotli: 14 * 1024 });

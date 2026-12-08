@@ -129,7 +129,7 @@ function examMarkup() {
 /** The hub: a card for each exam page, then the panels that stay on it. */
 export function renderExams() {
   const markup = examMarkup();
-  const cards = EXAM_PAGES.map((page) => `<a class="topic-card" href="${page.slug}/"><span class="topic-card-name">${esc(page.h1)}</span><span class="topic-card-note">${esc(page.description)}</span></a>`).join("");
+  const cards = EXAM_PAGES.map((page) => `<a class="topic-card" href="${page.slug}/"><span class="topic-card-name">${esc(page.name)}</span><span class="topic-card-note">${esc(page.description)}</span></a>`).join("");
   const keys = markup.panelDefinitions.map((definition) => definition.key).filter((key) => !SPLIT_KEYS.includes(key));
   return `<div class="topic-index exam-guides">${cards}</div>${markup.prerendered(keys)}`;
 }
@@ -161,7 +161,7 @@ export function renderExamPage(page) {
   <link rel="canonical" href="${canonical}"><link rel="icon" href="../../assets/pigsfield-icon-192.png" type="image/png" sizes="192x192"><link rel="manifest" href="../../manifest.json">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Pigsfield"><meta property="og:locale" content="en_IN"><meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pigsfield ${esc(page.name)} preparation guide"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="Pigsfield ${esc(page.name)} preparation guide">
-  <link rel="preload" href="../../assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/mukta-latin-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/mukta-latin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/site.css">
   <script defer src="../../js/site.js"></script><script defer src="../../js/player.js"></script><script defer src="../../js/exams-page.js"></script>
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>
@@ -170,7 +170,7 @@ export function renderExamPage(page) {
   <a class="skip-link" href="#main-content">Skip to content</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">Home</a></li><li><a href="../">Competitive Exams</a></li><li aria-current="page">${esc(page.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><span class="eyebrow">${esc(page.name)}</span><h1>${esc(page.h1)}</h1>${page.intro.map((paragraph) => `<p class="lede">${esc(paragraph)}</p>`).join("")}</div></section>
+    <section class="page-hero"><div class="container"><h1>${esc(page.h1)}</h1>${page.intro.map((paragraph) => `<p class="lede">${esc(paragraph)}</p>`).join("")}</div></section>
     <section class="explorer"><div class="container">
       <div class="ai-privacy"><strong>Always confirm the notification:</strong><span>Syllabus, eligibility, dates and patterns can change. Use this as a study map, then verify current requirements on the official exam website.</span></div>
       <div id="exam-root" data-exam-page="${esc(page.slug)}">${markup.prerendered([page.key], true)}</div>

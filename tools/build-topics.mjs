@@ -466,7 +466,7 @@ export function renderTopicIndex(data, destination) {
         ${renderResources(source)}
       </div></section>`).join("\n      ");
   return [
-    `<p class="topic-count"><strong>${total}</strong> free-first ${total === 1 ? "resource" : "resources"}, each opening its original provider.</p>`,
+    `<p class="topic-count"><strong>${total}</strong> ${total === 1 ? "resource" : "resources"}</p>`,
     `<div class="topic-index">${cards}</div>`,
     leftovers
   ].filter(Boolean).join("\n      ");
@@ -561,7 +561,7 @@ function topicPageHtml(destination, topic, source) {
   <link rel="canonical" href="${canonical}">${alternateLinks(route)}<link rel="icon" href="../../assets/pigsfield-icon-192.png" type="image/png" sizes="192x192"><link rel="manifest" href="../../manifest.json">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Pigsfield"><meta property="og:locale" content="en_IN"><meta property="og:title" content="${esc(topic.title)}"><meta property="og:description" content="${esc(social)}"><meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${ORIGIN}/assets/og/${destination.dest}-${topic.slug}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pigsfield ${esc(topic.name)} resources"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(topic.title)}"><meta name="twitter:description" content="${esc(social)}"><meta name="twitter:image" content="${ORIGIN}/assets/og/${destination.dest}-${topic.slug}.jpg"><meta name="twitter:image:alt" content="Pigsfield ${esc(topic.name)} resources">
-  <link rel="preload" href="../../assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/mukta-latin-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/mukta-latin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/site.css">
   <script defer src="../../js/site.js"></script>
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>
@@ -570,9 +570,9 @@ function topicPageHtml(destination, topic, source) {
   <a class="skip-link" href="#main-content">Skip to content</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">Home</a></li><li><a href="../">${esc(destination.parentName)}</a></li><li aria-current="page">${esc(topic.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><span class="eyebrow">${esc(topic.name)}</span><h1>${esc(topic.h1)}</h1><p class="lede"><strong>${esc(topic.tagline)}</strong> ${esc(topic.intro)}</p>${alternateLinks(route) ? `<p><a class="text-link" href="../../hi/${destination.dest}/${topic.slug}/" hreflang="hi-IN" lang="hi">यह पेज हिन्दी में पढ़ें</a></p>` : ""}</div></section>
+    <section class="page-hero"><div class="container"><h1>${esc(topic.h1)}</h1><p class="lede"><strong>${esc(topic.tagline)}</strong> ${esc(topic.intro)}</p>${alternateLinks(route) ? `<p><a class="text-link" href="../../hi/${destination.dest}/${topic.slug}/" hreflang="hi-IN" lang="hi">यह पेज हिन्दी में पढ़ें</a></p>` : ""}</div></section>
     <section class="section"><div class="container">
-      <p class="topic-count"><strong>${count}</strong> free-first ${count === 1 ? "resource" : "resources"}, each opening its original provider.</p>
+      <p class="topic-count"><strong>${count}</strong> ${count === 1 ? "resource" : "resources"}</p>
       <div class="topic-list">
         ${renderResources(source)}
       </div>
@@ -600,7 +600,7 @@ const HINDI_HEAD = (canonical, englishRoute, page, image, alt) => `<!doctype htm
   <link rel="canonical" href="${canonical}">${alternateLinks(englishRoute)}<link rel="icon" href="${page.base}assets/pigsfield-icon-192.png" type="image/png" sizes="192x192"><link rel="manifest" href="${page.base}manifest.json">
   <meta property="og:type" content="website"><meta property="og:site_name" content="Pigsfield"><meta property="og:locale" content="hi_IN"><meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(alt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${image}"><meta name="twitter:image:alt" content="${esc(alt)}">
-  <link rel="preload" href="${page.base}assets/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="${page.base}assets/mukta-latin-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="${page.base}assets/mukta-latin-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${page.base}css/site.css">
   <script defer src="${page.base}js/site.js"></script>
   <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": page.graph })}</script>
@@ -629,9 +629,9 @@ export function renderHindiTopicPage(destination, topic, source) {
   <a class="skip-link" href="#main-content">सीधे सामग्री पर जाएँ</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../../">होम</a></li><li><a href="../">${esc(hindi.parentName)}</a></li><li aria-current="page">${esc(words.name)}</li></ol></div>
-    <section class="page-hero"><div class="container"><span class="eyebrow">${esc(words.name)}</span><h1>${esc(words.h1)}</h1><p class="lede">${esc(words.intro)}</p><p><a class="text-link" href="../../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
+    <section class="page-hero"><div class="container"><h1>${esc(words.h1)}</h1><p class="lede">${esc(words.intro)}</p><p><a class="text-link" href="../../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
     <section class="section"><div class="container">
-      <p class="topic-count"><strong>${items.length}</strong> संसाधन, हर एक अपने मूल स्रोत पर खुलता है।</p>
+      <p class="topic-count"><strong>${items.length}</strong> संसाधन</p>
       <div class="topic-list">
         ${renderResources(source, true)}
       </div>
@@ -672,7 +672,7 @@ export function renderHindiHub(data, destination) {
   <a class="skip-link" href="#main-content">सीधे सामग्री पर जाएँ</a><header data-site-header></header>
   <main id="main-content">
     <div class="container breadcrumbs"><ol><li><a href="../../">होम</a></li><li aria-current="page">${esc(hindi.parentName)}</li></ol></div>
-    <section class="page-hero"><div class="container"><span class="eyebrow">जवाबदेही</span><h1>${esc(hindi.hub.h1)}</h1><p class="lede">${esc(hindi.hub.intro)}</p><p><a class="text-link" href="../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
+    <section class="page-hero"><div class="container"><h1>${esc(hindi.hub.h1)}</h1><p class="lede">${esc(hindi.hub.intro)}</p><p><a class="text-link" href="../..${englishRoute}" hreflang="en-IN" lang="en">Read this page in English</a></p></div></section>
     <section class="section stage-nav-band"><div class="container">
       <h2 class="stage-nav-title">अपना रास्ता चुनें</h2>
       <div class="topic-index">${cards}</div>

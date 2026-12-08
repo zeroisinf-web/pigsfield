@@ -5,7 +5,7 @@
 // nobody remembered to bump: the site shipped a redesign and every returning visitor kept
 // being served the previous stylesheet out of this cache, because a cache whose name has not
 // changed is never discarded. A digest cannot be forgotten.
-const CACHE = "pigsfield-8b6b0bce0991";
+const CACHE = "pigsfield-61f1a79ba7fa";
 const CORE = [
   "./",
   "./404.html",

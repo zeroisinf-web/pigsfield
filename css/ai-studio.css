@@ -26,13 +26,13 @@
 .ai-ext-pill.featured { background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 12%, var(--paper)), var(--paper)); border-color: color-mix(in srgb, var(--brand) 45%, transparent); font-weight: 600; box-shadow: 0 2px 6px color-mix(in srgb, var(--brand) 15%, transparent); }
 
 .ai-studio-v2 {
-  --ai-surface: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  --ai-surface: var(--paper);
   --ai-raised: var(--paper);
-  --ai-border: color-mix(in srgb, var(--ink) 11%, transparent);
-  --ai-border-strong: color-mix(in srgb, var(--ink) 20%, transparent);
-  --ai-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
-  --ai-lift: 0 12px 28px -14px color-mix(in srgb, var(--ink) 45%, transparent);
-  --ai-radius: 1.1rem;
+  --ai-border: var(--line);
+  --ai-border-strong: var(--line-strong);
+  --ai-shadow: none;
+  --ai-lift: none;
+  --ai-radius: 1rem;
   --ai-radius-sm: .7rem;
   --ai-ease: cubic-bezier(.16, 1, .3, 1);
 
@@ -44,11 +44,11 @@
   font-family: var(--font-sans);
 }
 [data-theme="dark"] .ai-studio-v2 {
-  --ai-surface: color-mix(in srgb, var(--paper-strong) 70%, var(--paper));
+  --ai-surface: var(--paper);
   --ai-raised: var(--paper-strong);
-  --ai-border: color-mix(in srgb, var(--ink) 15%, transparent);
-  --ai-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-  --ai-lift: 0 14px 32px -16px rgba(0, 0, 0, .8);
+  --ai-border: var(--line);
+  --ai-shadow: none;
+  --ai-lift: none;
 }
 .ai-studio-v2 *, .ai-studio-v2 *::before, .ai-studio-v2 *::after { box-sizing: border-box; }
 
@@ -657,3 +657,16 @@
   }
 }
 
+
+/* --- Minimal pass ------------------------------------------------------------ */
+.ai-studio-v2 .ai-action { border-color: var(--line); border-radius: var(--radius-pill); font-weight: 500; }
+.ai-studio-v2 .ai-action:hover { border-color: var(--line-strong); background: var(--surface); }
+.ai-studio-v2 .ai-learn { background: transparent; border-color: var(--line); color: var(--ink-soft); }
+.ai-studio-v2 .ai-learn .ai-icon { color: var(--ai-youtube); }
+.ai-studio-v2 .ai-learn:hover { background: var(--surface); color: var(--ink); }
+[data-theme="dark"] .ai-studio-v2 .ai-learn { --ai-youtube: #ff6b63; }
+.ai-studio-v2 .ai-ext-pill.featured:hover { transform: none; }
+.ai-page-hero { border-bottom: 0; background: transparent; }
+.ai-page-heading { font-weight: 700; letter-spacing: -.025em; }
+.ai-close-btn { box-shadow: none; font-weight: 500; }
+.ai-page-badge { display: none; }

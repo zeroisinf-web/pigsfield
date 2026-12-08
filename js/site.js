@@ -350,13 +350,16 @@
     localStorage.removeItem("pf-language");
   } catch (_) {}
 
+  const ICON_MOON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  const ICON_SUN = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l1.6-1.6M17.7 6.3l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
   function setTheme(theme) {
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     try { localStorage.setItem("pf-theme", theme); } catch (_) {}
     qsa("[data-theme-toggle]").forEach((button) => {
       const dark = theme === "dark";
-      button.textContent = dark ? "☀" : "☾";
+      button.innerHTML = dark ? ICON_SUN : ICON_MOON;
       button.setAttribute("aria-label", dark ? "Use light theme" : "Use dark theme");
       button.title = dark ? "Use light theme" : "Use dark theme";
     });
@@ -407,10 +410,10 @@
         </nav>
         <div class="header-actions">
           <button class="search-trigger" type="button" data-open-search aria-label="Search all Pigsfield resources">
-            <b aria-hidden="true">⌕</b><span>Search</span><kbd>Ctrl K</kbd>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.6 15.6 4.6 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Search</span><kbd>Ctrl K</kbd>
           </button>
-          <button class="icon-button" type="button" data-theme-toggle aria-label="Change theme">☾</button>
-          <button class="icon-button menu-toggle" type="button" data-open-menu aria-controls="site-sidebar" aria-haspopup="dialog" aria-label="Open menu">≡</button>
+          <button class="icon-button" type="button" data-theme-toggle aria-label="Change theme"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
+          <button class="icon-button menu-toggle" type="button" data-open-menu aria-controls="site-sidebar" aria-haspopup="dialog" aria-label="Open menu"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         </div>
       </div>`;
   }
@@ -424,9 +427,9 @@
               <img src="${escapeHtml(base + "assets/pigsfield-logo-ui.webp?v=5e3e55d40854")}" alt="" width="38" height="38" loading="lazy" decoding="async">
               <span>Pigsfield</span>
             </a>
-            <p>Education within reach: learn freely, build practical capability and hold public systems to account. A volunteer-led, free-first discovery platform built for people across India.</p>
+            <p>Free-first learning, skills and civic resources for India. Volunteer-led.</p>
             <nav class="footer-social" aria-labelledby="official-social-title" translate="no">
-              <h2 class="footer-title" id="official-social-title">Our Official Social Media Handles</h2>
+              <h2 class="sr-only" id="official-social-title">Our Official Social Media Handles</h2>
               <ul class="footer-social-list">
                 <li><a href="https://www.facebook.com/61579505132769/" target="_blank" rel="noopener noreferrer" aria-label="Pigsfield on Facebook"><span class="social-mark facebook-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.6 22v-8h2.8l.4-3h-3.2V9.1c0-.9.3-1.5 1.6-1.5H17V5c-.4-.1-1.4-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V11H7.5v3h2.8v8h3.3Z"/></svg></span><span>Facebook</span></a></li>
                 <li><a href="https://www.youtube.com/@pigsfield" target="_blank" rel="noopener noreferrer" aria-label="Pigsfield on YouTube"><span class="social-mark youtube-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.5 7.8 7 4.2-7 4.2V7.8Z"/></svg></span><span>YouTube</span></a></li>
@@ -443,7 +446,7 @@
             </div>
           </div>
           <div>
-            <div class="footer-title">Mission</div>
+            <div class="footer-title">About</div>
             <div class="footer-links">
               ${navLink("about", "Why Pigsfield")}${navLink("submit", "Suggest a resource")}${navLink("ai", "AI Studio")}
             </div>
@@ -457,8 +460,8 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© <span data-year>${year}</span> Pigsfield. Resource ownership remains with original providers.</span>
-          <span>Made for access, dignity and opportunity.</span>
+          <span>© <span data-year>${year}</span> Pigsfield</span>
+          <span>Resources belong to their original providers.</span>
         </div>
       </div>`;
   }
@@ -737,7 +740,7 @@
     // The know-your-rights image card is drawn by js/rights-card.js, fetched on first use.
     document.addEventListener("click", (event) => {
       const button = event.target.closest && event.target.closest("[data-rights-card]");
-      if (button) loadScript("js/rights-card.js?v=e77ff5802575").then(() => PF.rightsCard(button.closest("article")), () => PF.toast("The image card could not load. Please try again."));
+      if (button) loadScript("js/rights-card.js?v=c2acd70afc92").then(() => PF.rightsCard(button.closest("article")), () => PF.toast("The image card could not load. Please try again."));
     });
   }
 
@@ -769,7 +772,7 @@
   }
 
   function warmAIStudio() {
-    return loadScript("js/ai-studio.js?v=803c60935574");
+    return loadScript("js/ai-studio.js?v=b22d487a6907");
   }
 
   function openAIStudio(event) {
