@@ -35,7 +35,7 @@
   };
 
   const dataScripts = {
-    school: "js/data/school.js?v=66af61a57055",
+    school: "js/data/school.js?v=012e911f45c6",
     teach: "js/data/teach.js?v=ba0ee06e1d0e",
     tools: "js/data/tools.js?v=78e7d4748c46",
     exams: "js/data/exams.js?v=2e1a8226c4ee",
