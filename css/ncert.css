@@ -28,6 +28,7 @@
 .nl-class:active, .nl-shelf:active, .nl-collection:active { transform: scale(.98); }
 
 .nl-shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: .6rem; }
+.nl-h2 + .nl-shelves { margin-top: 0; }
 .nl-shelf { display: flex; flex-direction: column; gap: .1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color 160ms ease, background 160ms ease; }
 .nl-shelf b { font-size: .98rem; font-weight: 600; }
 .nl-shelf small { color: var(--ink-soft); font-size: .84rem; }

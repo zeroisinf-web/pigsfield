@@ -15,8 +15,21 @@
 //
 // The body is streamed, never buffered, so a 40 MB book costs the isolate no memory and the
 // reader can show download progress from Content-Length.
+//
+// The library's Rajasthan shelf (tools/rajasthan-catalog.mjs) reads RSCERT's textbooks and
+// covers from DIKSHA's file store the same way, so a visitor's browser still contacts only
+// pigsfield.com. They are reached through a "diksha:" prefix and the one path shape DIKSHA
+// uses, never a free URL. (RBSE's own PDFs sit behind a bot firewall, so the library links
+// to them instead of fetching them.)
 
 const NCERT_ORIGIN = "https://ncert.nic.in";
+const SOURCES = {
+  diksha: {
+    origin: "https://files.odev.oci.diksha.gov.in",
+    base: "ntp-content-production/",
+    shape: /^(?:content\/assets\/do_\d+\/[^/]+\.pdf|(?:content|collection)\/do_\d+\/artifact\/[^/]+\.(?:png|jpe?g))$/i
+  }
+};
 const HIT_TTL = 2592000; // 30 days. A published NCERT chapter changes about once a syllabus.
 const MISS_TTL = 3600; // 1 hour, so an NCERT outage is not remembered.
 const FETCH_TIMEOUT_MS = 20000; // Headers only; NCERT is slow, but not this slow.
@@ -43,15 +56,25 @@ function ncertResponse(status, headers = {}) {
 }
 
 /**
- * Turn the ?p= value into an ncert.nic.in URL, or null.
+ * Turn the ?p= value into an ncert.nic.in URL (or a DIKSHA one for a "diksha:" path), or null.
  *
  * NCERT's own file names contain spaces, apostrophes, "&", ":" and en dashes, so the rule is
  * structural rather than a character whitelist: a relative path (no scheme, no leading
  * slash), no traversal in any spelling, no query or fragment, no control characters, a
- * known extension, and the resolved URL must still be on ncert.nic.in.
+ * known extension, and the resolved URL must still be on the source's host. DIKSHA paths are
+ * also held to the one folder shape its books use.
  */
 export function ncertTarget(raw) {
-  const path = String(raw || "");
+  let path = String(raw || "");
+  let origin = NCERT_ORIGIN;
+  const prefix = /^(diksha):/.exec(path);
+  if (prefix) {
+    const source = SOURCES[prefix[1]];
+    path = path.slice(prefix[0].length);
+    if (!source.shape.test(path)) return null;
+    path = source.base + path;
+    origin = source.origin;
+  }
   if (!path || path.length > 400) return null;
   if (/[\u0000-\u001f\u007f\\?#]/.test(path)) return null;
   if (path.startsWith("/") || path.includes("//")) return null;
@@ -60,12 +83,12 @@ export function ncertTarget(raw) {
   if (!ext || !TYPES[ext[1].toLowerCase()]) return null;
   let url;
   try {
-    url = new URL(path, `${NCERT_ORIGIN}/`);
+    url = new URL(path, `${origin}/`);
   } catch (_) {
     return null;
   }
-  if (url.origin !== NCERT_ORIGIN || url.search || url.hash || url.username || url.password) return null;
-  return { url, ext: ext[1].toLowerCase() };
+  if (url.origin !== origin || url.search || url.hash || url.username || url.password) return null;
+  return { url, ext: ext[1].toLowerCase(), origin };
 }
 
 /**
@@ -119,7 +142,7 @@ async function fetchHeaders(target, range = "") {
 }
 
 /**
- * GET /api/ncert?p=<path on ncert.nic.in>
+ * GET /api/ncert?p=<path on ncert.nic.in, or a diksha: path>
  *
  * Answers the file's bytes, 404 when NCERT has no such file (or answers with a web page
  * instead), 502 when NCERT cannot be reached. The reader shows "Open on ncert.nic.in" for
@@ -141,10 +164,10 @@ export async function handleNcert(request, env, url) {
   const range = ncertRange(request.headers.get("Range"), target.ext);
   const upstream = await fetchHeaders(target, range);
   if (!upstream) return ncertResponse(502);
-  // A redirect is followed only while it stays on ncert.nic.in.
-  let landed = NCERT_ORIGIN;
+  // A redirect is followed only while it stays on the source's own host.
+  let landed = target.origin;
   try { landed = new URL(upstream.url || target.url.href).origin; } catch (_) {}
-  if (upstream.status === 404 || upstream.status === 410 || landed !== NCERT_ORIGIN) {
+  if (upstream.status === 404 || upstream.status === 410 || landed !== target.origin) {
     try { await upstream.body?.cancel(); } catch (_) {}
     return ncertResponse(404);
   }

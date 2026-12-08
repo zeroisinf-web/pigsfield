@@ -35,13 +35,14 @@
   };
 
   const dataScripts = {
-    school: "js/data/school.js?v=032360610f88",
+    school: "js/data/school.js?v=66af61a57055",
     teach: "js/data/teach.js?v=ba0ee06e1d0e",
     tools: "js/data/tools.js?v=78e7d4748c46",
-    exams: "js/data/exams.js?v=a225a71ed368",
+    exams: "js/data/exams.js?v=2e1a8226c4ee",
     pigbang: "js/data/pigbang.js?v=9395c3e9ca34",
     govt: "js/data/govt.js?v=05e292fad015",
-    ncert: "js/data/ncert.js?v=6c65c96851fa"
+    ncert: "js/data/ncert.js?v=6c65c96851fa",
+    rajasthan: "js/data/rajasthan.js?v=10c6b7384790"
   };
 
   const dataPages = {
@@ -790,9 +791,11 @@
   PF.openAIStudio = openAIStudio;
 
   function loadData(key) {
-    if (key === "ncert") {
-      if (window.PF_NCERT) return Promise.resolve(window.PF_NCERT);
-      return loadScript(dataScripts.ncert).then(() => window.PF_NCERT);
+    // The library's catalogues set their own globals; the rest share window.PF_DATA.
+    const own = { ncert: "PF_NCERT", rajasthan: "PF_RAJASTHAN" }[key];
+    if (own) {
+      if (window[own]) return Promise.resolve(window[own]);
+      return loadScript(dataScripts[key]).then(() => window[own]);
     }
     window.PF_DATA = window.PF_DATA || {};
     if (window.PF_DATA[key]) return Promise.resolve(window.PF_DATA[key]);
@@ -869,6 +872,16 @@
     const languages = data.languages || [];
     const base = PF.path("ncert");
 
+    // A regional-language edition of a Hindi or English book is listed only when the search
+    // names its language, so "maths" is not answered with one "Maths Mela" per language.
+    const twins = new Set();
+    for (const shelf of ["textbooks", "vocational", "r3"]) {
+      for (const [, cls, , languageIndex, title] of shelves[shelf] || []) {
+        const language = languages[languageIndex] || "";
+        if (language === "Hindi" || language === "English") twins.add(`${cls}|${String(title).toLowerCase()}`);
+      }
+    }
+
     for (const shelf of ["textbooks", "vocational", "r3"]) {
       for (const record of shelves[shelf] || []) {
         const [code, cls, subjectIndex, languageIndex, title] = record;
@@ -876,6 +889,7 @@
         seen.add(code);
         const subject = subjects[subjectIndex] || "";
         const language = languages[languageIndex] || "";
+        const translation = language !== "Hindi" && language !== "English" && twins.has(`${cls}|${String(title).toLowerCase()}`);
         const clsLabel = cls >= 1 && cls <= 12 ? `Class ${cls}` : cls === 13 ? "Class 11–12" : "Special";
         const where = shelf === "vocational" ? "shelf=vocational" : shelf === "r3" ? "shelf=r3" : cls >= 1 && cls <= 12 ? `class=${cls}` : cls === 13 ? "class=11-12" : "class=all";
         const shelfNote = shelf === "vocational" ? " · Vocational" : shelf === "r3" ? " · Third language" : "";
@@ -885,7 +899,11 @@
           description: `${subject} · ${language}${shelfNote}`,
           section: "NCERT Library",
           url: `${base}?${where}&book=${encodeURIComponent(code)}`,
-          haystack: `ncert ${title} ${clsLabel} ${cls === 13 ? "class 11 class 12" : ""} ${subject} ${NCERT_ALIASES[subject] || ""} ${language} ${code} ${shelf}`.toLowerCase()
+          haystack: `ncert ${title} ${clsLabel} ${cls === 13 ? "class 11 class 12" : ""} ${subject} ${NCERT_ALIASES[subject] || ""} ${code} ${shelf}`.toLowerCase(),
+          // The medium narrows a search ("science hindi") but never matches on its own, or
+          // "english" would list every English-medium book.
+          language: language.toLowerCase(),
+          translation
         });
       }
     }
@@ -914,6 +932,21 @@
     return entries;
   }
 
+  function rajasthanSearchEntries(data) {
+    const base = PF.path("ncert");
+    return (data.books || []).map(([code, cls, subject, language, title, , , , source, alias]) => {
+      const board = source === "rbse" ? "RBSE" : "RSCERT";
+      return {
+        title: `${title} · Class ${cls}`,
+        description: `${subject} · ${language} · ${board}`,
+        section: "Rajasthan books",
+        url: `${base}?shelf=rajasthan&book=${encodeURIComponent(code)}`,
+        haystack: `rajasthan ${board} ${title} ${alias || ""} class ${cls} ${subject} ${NCERT_ALIASES[subject] || ""} ${code}`.toLowerCase(),
+        language: language.toLowerCase()
+      };
+    });
+  }
+
   async function ensureSearchIndex() {
     if (searchIndex) return searchIndex;
     const keys = Object.keys(dataScripts);
@@ -925,6 +958,7 @@
       if (key === "pigbang") searchIndex.push(...watchSearchEntries(data));
       else if (key === "exams") searchIndex.push(...examSearchEntries(data));
       else if (key === "ncert") searchIndex.push(...ncertSearchEntries(data));
+      else if (key === "rajasthan") searchIndex.push(...rajasthanSearchEntries(data));
       else searchIndex.push(...genericSearchEntries(key, data));
     });
     return searchIndex;
@@ -936,7 +970,10 @@
     return entries
       .map((entry) => {
         const title = entry.title.toLowerCase();
-        if (!terms.every((term) => entry.haystack.includes(term))) return null;
+        const inLanguage = (term) => Boolean(entry.language) && term.length > 2 && entry.language.startsWith(term);
+        if (!terms.every((term) => entry.haystack.includes(term) || inLanguage(term))) return null;
+        if (entry.language && !terms.some((term) => entry.haystack.includes(term))) return null;
+        if (entry.translation && !terms.some(inLanguage)) return null;
         let score = 0;
         terms.forEach((term) => {
           if (title === term) score += 12;

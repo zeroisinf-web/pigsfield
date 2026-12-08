@@ -5,6 +5,8 @@
  * or framed from another site, so the reader asks the same-origin /api/ncert route
  * (worker/ncert.mjs) for the file and draws it with PDF.js, loaded only when a reader opens.
  * Covers come through the same route, with NCERT's own URL as the fallback.
+ * The Rajasthan shelf (js/data/rajasthan.js) adds RSCERT's books, read from DIKSHA through the
+ * same route, and RBSE's Rajasthan-only books, which open on RBSE's own site.
  *
  * State lives in the address bar (?class=6&lang=hi&book=fesc1&ch=03), so every view and
  * every chapter can be shared, and the phone's back button closes the reader first. */
@@ -28,7 +30,8 @@
     Odia: ["or", "ଓଡ଼ିଆ"], Tamil: ["ta", "தமிழ்"], Telugu: ["te", "తెలుగు"], Kannada: ["kn", "ಕನ್ನಡ"],
     Malayalam: ["ml", "മലയാളം"], Assamese: ["as", "অসমীয়া"], Maithili: ["mai", "मैथिली"], Bodo: ["brx", "बड़ो"],
     Konkani: ["kok", "कोंकणी"], Sindhi: ["sd", "سنڌي"], Santhali: ["sat", ""], Manipuri: ["mni", ""],
-    Nepali: ["ne", "नेपाली"], Dogri: ["doi", "डोगरी"], Kashmiri: ["ks", "کٲشُر"]
+    Nepali: ["ne", "नेपाली"], Dogri: ["doi", "डोगरी"], Kashmiri: ["ks", "کٲشُر"],
+    Persian: ["fa", "فارسی"], Rajasthani: ["raj", "राजस्थानी"]
   };
   const LANG_BY_CODE = Object.fromEntries(Object.entries(LANGUAGES).map(([name, [code]]) => [code, name]));
 
@@ -44,12 +47,14 @@
     Physics: "physics bhautiki भौतिकी", Chemistry: "chemistry rasayan रसायन", Biology: "biology jeev जीव",
     History: "history itihas इतिहास", Geography: "geography bhugol भूगोल", Economics: "economics arthashastra अर्थशास्त्र",
     "Political Science": "polity civics rajniti राजनीति", Accountancy: "accounts lekhashastra", Psychology: "psychology manovigyan मनोविज्ञान",
-    Sociology: "sociology samajshastra समाजशास्त्र", Arts: "art kala कला", "Physical Education and Well Being": "pe sports khel खेल yoga"
+    Sociology: "sociology samajshastra समाजशास्त्र", Arts: "art kala कला", "Physical Education and Well Being": "pe sports khel खेल yoga",
+    "Environmental Studies": "evs environmental paryavaran पर्यावरण", "Hamara Rajasthan": "rajasthan gk rajasthan ko jano राजस्थान",
+    Computer: "computer it kampyutar कम्प्यूटर", "Physical Education": "pe sports sharirik shiksha खेल"
   };
-  const SUBJECT_ORDER = ["Hindi", "English", "Mathematics", "Science", "The World Around Us", "Social Science", "Sanskrit", "Urdu",
+  const SUBJECT_ORDER = ["Hindi", "English", "Mathematics", "Science", "The World Around Us", "Environmental Studies", "Hamara Rajasthan", "Social Science", "Sanskrit", "Urdu",
     "Physics", "Chemistry", "Biology", "History", "Geography", "Political Science", "Economics", "Accountancy", "Business Studies"];
 
-  const SHELF_NAMES = { textbooks: "Textbooks", vocational: "Vocational", r3: "Third language" };
+  const SHELF_NAMES = { textbooks: "Textbooks", vocational: "Vocational", r3: "Third language", rajasthan: "Rajasthan RSCERT RBSE" };
   const PAGE_PHP = { textbooks: "textbook.php", vocational: "vocational.php", r3: "R3_learning_Resources.php" };
   const ROMAN = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12 };
 
@@ -90,9 +95,36 @@
     }
   }
 
+  // Rajasthan's own books (js/data/rajasthan.js, written by tools/rajasthan-catalog.mjs) carry
+  // their file lists, since DIKSHA and RBSE follow no file-naming rule. They live on their own
+  // shelf, so a class shelf stays NCERT only. RBSE's site sits behind a bot firewall that the
+  // library's route cannot pass, so its books are links ("offsite"), not reader chapters.
+  const RAJASTHAN = window.PF_RAJASTHAN;
+  const rjFile = (file) => (file.startsWith("rbse:") ? file : `diksha:${file.replace(/^a\//, "content/assets/")}`);
+  for (const [code, cls, subject, language, title, cover, items, extras, source, alias] of RAJASTHAN?.books || []) {
+    const book = {
+      shelf: "rajasthan", code, cls, title, subject, language, source, alias: alias || "",
+      board: source === "rbse" ? "RBSE" : "RSCERT", cover: cover ? rjFile(cover) : "",
+      rjItems: items, rjExtras: extras, chapterCount: items.length, rawExtras: []
+    };
+    book.key = `rajasthan:${code}`;
+    book.offsite = source === "rbse";
+    books.push(book);
+    bookByCode.set(code, book);
+  }
+
   /** The reading order: Prelims, the chapters, then answers, glossary and the rest. */
   function contents(book) {
     if (book.contents) return book.contents;
+    if (book.rjItems) {
+      // Lessons in the book's order, then the whole book and the teacher guide.
+      const extraCodes = { "Whole book": "wb", "Teacher guide": "tg" };
+      book.contents = [
+        ...book.rjItems.map(([label, file], i) => ({ code: pad(i + 1), label, path: rjFile(file) })),
+        ...book.rjExtras.map(([label, file], i) => ({ code: extraCodes[label] || `x${i + 1}`, label, path: rjFile(file), extra: true }))
+      ];
+      return book.contents;
+    }
     const list = [];
     const extras = book.rawExtras.map((extra) => (typeof extra === "string"
       ? { code: extra, label: DATA.extras[extra] || extra, path: `${book.base}${book.code}${extra}.pdf`, extra: true }
@@ -113,11 +145,27 @@
   }
 
   const classLabel = (cls) => (cls >= 1 && cls <= 12 ? `Class ${cls}` : cls === 13 ? "Class 11–12" : "Special");
-  const coverPath = (book) => `${book.base}${book.code}cc.jpg`;
+  const coverPath = (book) => (book.shelf === "rajasthan" ? book.cover : `${book.base}${book.code}cc.jpg`);
   const zipUrl = (book) => `${NCERT}${book.base}${book.code}dd.zip`;
   const ncertPage = (book) => `${NCERT}${PAGE_PHP[book.shelf]}?${book.code}=0-${book.chapterCount}`;
   const apiUrl = (path) => `/api/ncert?p=${encodeURIComponent(path)}`;
-  const fullUrl = (pathOrUrl) => (/^https?:/i.test(pathOrUrl) ? pathOrUrl : NCERT + pathOrUrl);
+  const fullUrl = (pathOrUrl) => {
+    if (/^https?:/i.test(pathOrUrl)) return pathOrUrl;
+    if (pathOrUrl.startsWith("rbse:")) return RAJASTHAN.files.rbse + pathOrUrl.slice(5);
+    if (pathOrUrl.startsWith("diksha:")) return RAJASTHAN.files.diksha + pathOrUrl.slice(7);
+    return NCERT + pathOrUrl;
+  };
+  /** Where a file comes from, in the words the reader's buttons use. */
+  const hostName = (path) => (path.startsWith("diksha:") ? "DIKSHA" : "ncert.nic.in");
+  /** A book's page at its publisher: NCERT's book page or DIKSHA's. */
+  function sourcePage(book) {
+    if (book.shelf !== "rajasthan") return ncertPage(book);
+    return `https://diksha.gov.in/play/${book.rjExtras.length || book.rjItems.length > 1 ? "collection" : "content"}/${book.source}`;
+  }
+  /** A cover image, or nothing (RBSE publishes none): the tinted title tile shows instead. */
+  const coverImg = (book, width, height, alt = "", lazy = true) => (coverPath(book)
+    ? `<img src="${esc(apiUrl(coverPath(book)))}" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""} decoding="async" width="${width}" height="${height}" referrerpolicy="no-referrer">`
+    : "");
   const langName = (name) => {
     const [, native] = LANGUAGES[name] || [];
     return native && native !== name ? `${native} · ${name}` : name;
@@ -137,7 +185,7 @@
   function haystack(book) {
     if (!book.hay) {
       const [, native] = LANGUAGES[book.language] || [];
-      book.hay = fold(`${book.title} ${book.subject} ${SUBJECT_WORDS[book.subject] || ""} ${book.language} ${native || ""} ${book.code} ${SHELF_NAMES[book.shelf]}`);
+      book.hay = fold(`${book.title} ${book.alias || ""} ${book.subject} ${SUBJECT_WORDS[book.subject] || ""} ${book.language} ${native || ""} ${book.code} ${SHELF_NAMES[book.shelf]}`);
     }
     return book.hay;
   }
@@ -179,16 +227,22 @@
 
   /* ---------- State and the address bar ---------- */
 
-  const state = { where: "", lang: store.prefs.lang || "hi-en", subject: "", section: "", q: "", limit: PAGE_SIZE };
+  // rjc narrows the Rajasthan shelf to a class range ("1-5"); it rides in ?class= there.
+  const state = { where: "", rjc: "", lang: store.prefs.lang || "hi-en", subject: "", section: "", q: "", limit: PAGE_SIZE };
+  const RJ_RANGES = [["1-5", "Class 1 to 5"], ["6-8", "Class 6 to 8"], ["9-12", "Class 9 to 12"]];
 
   function readUrl() {
     const params = new URLSearchParams(location.search);
     const cls = params.get("class");
     const shelf = params.get("shelf");
     const collection = params.get("collection");
+    state.rjc = "";
     if (collection && collectionById.has(collection)) state.where = `c:${collection}`;
     else if (shelf === "vocational" || shelf === "r3") state.where = shelf;
-    else if (cls && /^(all|\d{1,2}(-\d{1,2})?)$/.test(cls)) state.where = cls;
+    else if (shelf === "rajasthan" && RAJASTHAN) {
+      state.where = shelf;
+      if (cls && /^\d{1,2}(-\d{1,2})?$/.test(cls)) state.rjc = cls;
+    } else if (cls && /^(all|\d{1,2}(-\d{1,2})?)$/.test(cls)) state.where = cls;
     else state.where = "";
     const lang = params.get("lang");
     if (lang && (lang === "hi-en" || lang === "all" || LANG_BY_CODE[lang])) state.lang = lang;
@@ -203,7 +257,10 @@
     const where = state.where;
     if (where.startsWith("c:")) params.set("collection", where.slice(2));
     else if (where === "vocational" || where === "r3") params.set("shelf", where);
-    else if (where) params.set("class", where);
+    else if (where === "rajasthan") {
+      params.set("shelf", where);
+      if (state.rjc) params.set("class", state.rjc);
+    } else if (where) params.set("class", where);
     if (where && !where.startsWith("c:") && state.lang !== "hi-en") params.set("lang", state.lang);
     if (state.subject && where && !where.startsWith("c:")) params.set("subject", state.subject);
     if (state.section && where.startsWith("c:")) params.set("section", state.section);
@@ -244,6 +301,10 @@
 
   function shelfBooks(where = state.where) {
     if (where === "vocational" || where === "r3") return books.filter((book) => book.shelf === where);
+    if (where === "rajasthan") {
+      const range = state.rjc ? classRange(state.rjc) : null;
+      return books.filter((book) => book.shelf === where && (!range || range.includes(book.cls)));
+    }
     const range = classRange(where);
     return books.filter((book) => book.shelf === "textbooks" && (!range || range.includes(book.cls)));
   }
@@ -258,6 +319,7 @@
     if (where === "all") return "All classes";
     if (where === "vocational") return "Vocational";
     if (where === "r3") return "Third language";
+    if (where === "rajasthan") return "Rajasthan books";
     const [from, to] = where.split("-");
     return to ? `Class ${from} to ${to}` : `Class ${from}`;
   }
@@ -267,7 +329,7 @@
     const classes = Array.from({ length: 12 }, (_, i) => option(String(i + 1), `Class ${i + 1}`)).join("");
     const range = /^\d+-\d+$/.test(state.where) ? option(state.where, whereLabel()) : "";
     return `<optgroup label="Textbooks">${option("all", "All classes")}${range}${classes}</optgroup>`
-      + `<optgroup label="Shelves">${option("vocational", "Vocational")}${option("r3", "Third language")}</optgroup>`
+      + `<optgroup label="Shelves">${option("vocational", "Vocational")}${option("r3", "Third language")}${RAJASTHAN ? option("rajasthan", "Rajasthan books") : ""}</optgroup>`
       + `<optgroup label="More from NCERT">${collections.map((collection) => option(`c:${collection.id}`, collection.name)).join("")}</optgroup>`;
   }
 
@@ -319,7 +381,14 @@
     const list = sortBooks(inLanguage.filter((book) => !state.subject || book.subject === state.subject));
 
     const subjectPick = pickHtml("subject", "Subject", `<option value="">All subjects</option>${subjects.map((subject) => `<option value="${esc(subject)}"${state.subject === subject ? " selected" : ""}>${esc(subject)}</option>`).join("")}`);
-    let html = toolbar(pickHtml("lang", "Language", languageOptions(pool)) + subjectPick);
+    const rajasthan = state.where === "rajasthan";
+    const rangePick = rajasthan
+      ? pickHtml("rjc", "Classes", `<option value="">All classes</option>${RJ_RANGES.map(([value, label]) => `<option value="${value}"${state.rjc === value ? " selected" : ""}>${label}</option>`).join("")}`)
+      : "";
+    let html = toolbar(rangePick + pickHtml("lang", "Language", languageOptions(pool)) + subjectPick);
+    if (rajasthan) {
+      html += `<p class="nl-intro">Rajasthan's own textbooks: RSCERT's books for Class 1 to 8, read here from <a href="https://diksha.gov.in/" target="_blank" rel="noopener noreferrer">DIKSHA</a>, and the Rajasthan-only books for Class 9 to 12 from <a href="${esc(RAJASTHAN.files.rbseList)}" target="_blank" rel="noopener noreferrer">RBSE's book list</a>, which open on RBSE's site. Every other subject uses the NCERT book on the <a href="?class=all" data-nl-class-link>class shelves</a>.</p>`;
+    }
 
     if (!list.length) {
       html += `<div class="nl-empty"><strong>No books here yet</strong><p>Try another language or subject.</p></div>`;
@@ -346,10 +415,10 @@
   function bookCard(book, { showClass = false } = {}) {
     const progress = progressFor(book);
     const chapter = progress && contents(book).find((item) => item.code === progress.ch);
-    const meta = [showClass || state.where === "all" || state.q ? classLabel(book.cls) : "", book.subject, book.language === book.subject ? "" : book.language].filter(Boolean).join(" · ");
+    const meta = [showClass || state.where === "all" || state.where === "rajasthan" || state.q ? classLabel(book.cls) : "", book.subject, book.language === book.subject ? "" : book.language, state.q ? book.board : ""].filter(Boolean).join(" · ");
     return `<a class="nl-book" href="${esc(urlFor({ book: book.code }))}" data-nl-book="${esc(book.code)}">`
       + `<span class="nl-cover" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b><small>${esc(classLabel(book.cls))}</small></span>`
-      + `<img src="${esc(apiUrl(coverPath(book)))}" alt="" loading="lazy" decoding="async" width="240" height="320" referrerpolicy="no-referrer">`
+      + coverImg(book, 240, 320)
       + `${chapter ? `<span class="nl-badge">${esc(chapter.n ? `Ch ${chapter.n}` : chapter.label)}</span>` : ""}</span>`
       + `<span class="nl-book-title">${esc(book.title)}</span><span class="nl-book-meta">${esc(meta)}</span></a>`;
   }
@@ -361,7 +430,7 @@
     slot.innerHTML = `<section class="nl-block nl-recent"><h2 class="nl-h2">Continue reading</h2><div class="nl-recent-row">${recent.map(({ item, book }) => {
       const chapter = contents(book).find((entry) => entry.code === item.ch);
       return `<a class="nl-recent-card" href="${esc(urlFor({ book: book.code, ch: item.ch }))}" data-nl-resume="${esc(book.code)}" data-ch="${esc(item.ch)}">`
-        + `<span class="nl-cover nl-cover-sm" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span><img src="${esc(apiUrl(coverPath(book)))}" alt="" loading="lazy" decoding="async" width="120" height="160" referrerpolicy="no-referrer"></span>`
+        + `<span class="nl-cover nl-cover-sm" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span>${coverImg(book, 120, 160)}</span>`
         + `<span><b>${esc(book.title)}</b><small>${esc(classLabel(book.cls))} · ${esc(chapter ? chapter.label : "")}${item.p > 1 ? `, page ${item.p}` : ""}</small></span></a>`;
     }).join("")}</div></section>`;
   }
@@ -443,9 +512,14 @@
       const hay = haystack(book);
       return words.every((word) => hay.includes(word));
     }));
+    // A book named by the whole phrase ("hamara rajasthan") comes before one that only holds
+    // its words somewhere (every Rajasthan book says "rajasthan", and Hamara Parivesh "hamara").
+    const phrase = words.length > 1 ? words.join(" ") : "";
+    const named = (book) => fold(`${book.title} ${book.alias || ""} ${book.subject}`).includes(phrase);
+    const ranked = phrase ? [...bookHits.filter(named), ...bookHits.filter((book) => !named(book))] : bookHits;
     // A book listed on two shelves (a vocational book is also a textbook) appears once.
     const seen = new Set();
-    const uniqueBooks = bookHits.filter((book) => (seen.has(book.code) ? false : seen.add(book.code)));
+    const uniqueBooks = ranked.filter((book) => (seen.has(book.code) ? false : seen.add(book.code)));
     const entryHits = words.length ? collections.flatMap((collection) => collection.entries.filter((entry) => {
       const hay = fold(`${entry.title} ${entry.group} ${collection.name}`);
       if (cls && !new RegExp(`\\bclass (${Object.keys(ROMAN).find((key) => ROMAN[key] === cls)}|${cls})\\b`).test(hay)) return false;
@@ -489,7 +563,12 @@
     const homeLink = target.closest("[data-nl-home-link]");
     if (homeLink) {
       event.preventDefault();
-      go({ where: "", subject: "", section: "", q: "" }, { push: true });
+      go({ where: "", rjc: "", subject: "", section: "", q: "" }, { push: true });
+      return;
+    }
+    if (target.closest("[data-nl-class-link]")) {
+      event.preventDefault();
+      go({ where: "all", rjc: "", subject: "", section: "", q: "" }, { push: true });
       return;
     }
     const tile = target.closest(".nl-class, .nl-shelf, .nl-collection");
@@ -497,7 +576,12 @@
       event.preventDefault();
       const params = new URL(tile.href).searchParams;
       const collection = params.get("collection");
-      go({ where: collection ? `c:${collection}` : params.get("shelf") || params.get("class"), subject: "", section: "", q: "" }, { push: true });
+      const shelf = params.get("shelf");
+      go({
+        where: collection ? `c:${collection}` : shelf || params.get("class"),
+        rjc: shelf === "rajasthan" ? params.get("class") || "" : "",
+        subject: "", section: "", q: ""
+      }, { push: true });
       return;
     }
     const resume = target.closest("[data-nl-resume]");
@@ -533,7 +617,8 @@
     const pick = event.target.closest("[data-nl-pick]");
     if (!pick) return;
     const name = pick.dataset.nlPick;
-    if (name === "where") go({ where: pick.value, subject: "", section: "" });
+    if (name === "where") go({ where: pick.value, rjc: "", subject: "", section: "" });
+    else if (name === "rjc") go({ rjc: pick.value, subject: "" });
     else if (name === "lang") go({ lang: pick.value });
     else if (name === "subject") go({ subject: pick.value });
     else if (name === "section") go({ section: pick.value });
@@ -583,20 +668,30 @@
     const first = list.find((item) => item.n === 1) || list.find((item) => !item.extra) || list[0];
     const chapters = list.filter((item) => !item.extra);
     const numbered = chapters.every((item) => item.n);
-    const extras = list.filter((item) => item.extra);
+    const rajasthan = book.shelf === "rajasthan";
+    // A Rajasthan book's whole-book PDF is a button beside "Start reading", like NCERT's ZIP.
+    const whole = rajasthan && chapters.length > 1 ? list.find((item) => item.code === "wb") : null;
+    // An RBSE book opens on RBSE's site; its one button says so, and nothing else is needed.
+    const offsite = book.offsite ? fullUrl(list[0].path) : "";
+    const extras = list.filter((item) => item.extra && item !== whole);
+    const secondary = rajasthan
+      ? (whole ? `<button class="button ghost" type="button" data-nl-open="wb">${icon(ICON.read)}Whole book</button>` : "")
+      : `<a class="button ghost" href="${esc(zipUrl(book))}" rel="noopener noreferrer">${icon(ICON.download)}Whole book (ZIP)</a>`;
+    const where = rajasthan ? "DIKSHA" : "ncert.nic.in";
 
     sheetTitle.textContent = book.title;
     sheetBody.innerHTML = `<div class="nl-sheet-head">`
-      + `<span class="nl-cover nl-cover-md" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span><img src="${esc(apiUrl(coverPath(book)))}" alt="Cover of ${esc(book.title)}" decoding="async" width="240" height="320" referrerpolicy="no-referrer"></span>`
-      + `<div class="nl-sheet-info"><p class="nl-sheet-meta">${esc([classLabel(book.cls), book.subject, langName(book.language)].join(" · "))}</p>`
+      + `<span class="nl-cover nl-cover-md" style="--nl-hue:${hue(book.subject)}"><span class="nl-cover-fallback" aria-hidden="true"><b>${esc(book.title)}</b></span>${coverImg(book, 240, 320, `Cover of ${book.title}`, false)}</span>`
+      + `<div class="nl-sheet-info"><p class="nl-sheet-meta">${esc([classLabel(book.cls), book.subject, book.language === book.subject ? "" : langName(book.language), rajasthan ? book.board : ""].filter(Boolean).join(" · "))}</p>`
       + `<div class="nl-sheet-actions">`
-      + (resume ? `<button class="button" type="button" data-nl-open="${esc(resume.code)}" data-nl-resume-page>${icon(ICON.read)}Continue ${esc(resume.n ? `chapter ${resume.n}` : resume.label)}</button>`
+      + (offsite ? `<a class="button" href="${esc(offsite)}" target="_blank" rel="noopener noreferrer">${icon(ICON.external)}Open on RBSE's site</a>`
+        : resume ? `<button class="button" type="button" data-nl-open="${esc(resume.code)}" data-nl-resume-page>${icon(ICON.read)}Continue ${esc(resume.n ? `${rajasthan ? "lesson" : "chapter"} ${resume.n}` : resume.label)}</button>`
         : first ? `<button class="button" type="button" data-nl-open="${esc(first.code)}">${icon(ICON.read)}Start reading</button>` : "")
-      + `<a class="button ghost" href="${esc(zipUrl(book))}" rel="noopener noreferrer">${icon(ICON.download)}Whole book (ZIP)</a>`
-      + `<a class="icon-button nl-sheet-ext" href="${esc(ncertPage(book))}" target="_blank" rel="noopener noreferrer" aria-label="Open this book on ncert.nic.in" title="ncert.nic.in">${icon(ICON.external)}</a>`
+      + (offsite ? "" : secondary
+      + `<a class="icon-button nl-sheet-ext" href="${esc(sourcePage(book))}" target="_blank" rel="noopener noreferrer" aria-label="Open this book on ${where}" title="${where}">${icon(ICON.external)}</a>`)
       + `</div></div></div>`
-      + `<h3 class="nl-h3">Chapters</h3>`
-      + (numbered
+      + (chapters.length < 2 ? "" : `<h3 class="nl-h3">${rajasthan ? "Lessons" : "Chapters"}</h3>`)
+      + (chapters.length < 2 ? "" : numbered
         ? `<div class="nl-chapters">${chapters.map((item) => `<button class="nl-chapter${read.has(item.code) ? " is-read" : ""}" type="button" data-nl-open="${esc(item.code)}" aria-label="${esc(item.label)}${read.has(item.code) ? ", opened before" : ""}">${item.n}</button>`).join("")}</div>`
         : `<ul class="nl-rows nl-chapter-rows">${chapters.map((item) => `<li class="nl-row"><button class="nl-row-main" type="button" data-nl-open="${esc(item.code)}"><span class="nl-row-title">${esc(item.label)}</span>${read.has(item.code) ? '<span class="nl-dot" aria-label="opened before"></span>' : ""}</button></li>`).join("")}</ul>`)
       + (extras.length ? `<h3 class="nl-h3">Also in this book</h3><div class="nl-extras">${extras.map((item) => item.path
@@ -723,6 +818,8 @@
     R.index = index;
     chapterSelect.value = String(index);
     original.href = fullUrl(item.path);
+    original.setAttribute("aria-label", `Open the original on ${hostName(item.path)}`);
+    original.title = hostName(item.path);
     const url = urlFor(chapterUrlParams(item));
     if (push) history.pushState({ nl: "read" }, "", url);
     else history.replaceState(history.state, "", url);
@@ -818,10 +915,13 @@
       if (seq !== R.seq) return;
       teardownDoc({ keepSeq: true });
       const href = fullUrl(item.path);
+      const host = hostName(item.path);
+      const publisher = item.path.startsWith("diksha:") ? "DIKSHA" : "NCERT";
+      const what = R.book?.shelf !== "rajasthan" ? "chapter" : item.extra || R.items.length === 1 ? "book" : "lesson";
       const why = error && error.status === 404
-        ? "NCERT's site does not have this file at the moment."
-        : "NCERT's server did not send it. It may be busy; try again, or open it on NCERT's site.";
-      showState(`<div class="nl-error"><strong>This chapter would not open here</strong><p>${why}</p><div class="nl-error-actions"><button class="button" type="button" data-nl-retry>Try again</button><a class="button ghost" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${icon(ICON.external)}Open on ncert.nic.in</a></div></div>`);
+        ? `${publisher} does not have this file at the moment.`
+        : `${publisher}'s server did not send it. It may be busy; try again, or open it on ${host}.`;
+      showState(`<div class="nl-error"><strong>This ${what} would not open here</strong><p>${why}</p><div class="nl-error-actions"><button class="button" type="button" data-nl-retry>Try again</button><a class="button ghost" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${icon(ICON.external)}Open on ${esc(host)}</a></div></div>`);
     }
   }
 
@@ -840,6 +940,9 @@
   const PROGRESSIVE_GRACE_MS = 900;
   const RANGE_CHUNK_SIZE = 262144;
   const STREAM_WAIT_MS = 700;
+  // Range requests fetch bytes the full download is also bringing, so they are only worth it
+  // when that download is slow. A file due within this long is simply waited for.
+  const FINISH_SOON_MS = 2500;
 
   function checkPdfHeader(bytes, length) {
     if (length < 4 || bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46) {
@@ -1004,6 +1107,7 @@
     let resolved = false;
     let lastPct = -1;
     let graceTimer = 0;
+    let firstByteAt = 0;
     const activeBegins = new Set();
     const streamWaiters = new Set();
     const inFlightRanges = new Map();
@@ -1118,6 +1222,8 @@
       const activateProgressive = async () => {
         if (resolved || aborted || transport || activating) return;
         if (store.streamPos < 4 || store.streamPos / total >= 0.65) return;
+        const rate = store.streamPos / Math.max(1, Date.now() - firstByteAt);
+        if ((total - store.streamPos) / rate < FINISH_SOON_MS) return;
         activating = true;
         try {
           checkPdfHeader(store.buf, store.streamPos);
@@ -1154,6 +1260,7 @@
             skip = 0;
           }
           const written = store.write(store.streamPos, chunk);
+          if (!firstByteAt) firstByteAt = Date.now();
           store.streamPos += written;
           if (store.streamPos >= 4) checkPdfHeader(store.buf, store.streamPos);
           if (graceElapsed && !resolved && !transport) triggerProgressive();
@@ -1327,8 +1434,15 @@
     return firstPaint;
   }
 
-  function endCard() {
+  /** The item the reader moves on to. A Rajasthan book's lessons do not run on into its
+   *  whole-book PDF or teacher guide, which repeat them. */
+  function nextItem() {
     const next = R.items[R.index + 1];
+    return next && !(R.book?.shelf === "rajasthan" && next.extra) ? next : null;
+  }
+
+  function endCard() {
+    const next = nextItem();
     const card = document.createElement("div");
     card.className = "nl-end";
     card.innerHTML = next
@@ -1563,7 +1677,7 @@
     const current = spreadPages()[0];
     const next = current + delta * step;
     if (next >= 1 && next <= R.pages) return true;
-    return delta > 0 && current + step > R.pages && Boolean(R.items[R.index + 1]);
+    return delta > 0 && current + step > R.pages && Boolean(nextItem());
   }
 
   function turn(delta, opts) {
@@ -1576,7 +1690,7 @@
     const current = spreadPages()[0];
     const next = current + delta * step;
     if (next < 1 || next > R.pages) {
-      if (delta > 0 && current + step > R.pages && R.items[R.index + 1]) loadChapter(R.index + 1);
+      if (delta > 0 && current + step > R.pages && nextItem()) loadChapter(R.index + 1);
       return;
     }
     R.page = next;
@@ -1585,7 +1699,7 @@
   }
 
   function prefetchNext() {
-    const next = R.items[R.index + 1];
+    const next = nextItem();
     if (!R.streamDone || !next || bytesCache.has(next.path) || navigator.connection?.saveData) return;
     fetchPdf(next.path, () => {}).then((bytes) => cacheBytes(next.path, bytes)).catch(() => {});
   }
@@ -1776,7 +1890,7 @@
     render();
     const book = code && bookByCode.get(code);
     const entry = doc && entryByPath.get(doc);
-    if ((book && ch) || entry) {
+    if ((book && ch && !book.offsite) || entry) {
       const chapterCode = ch && /^\d$/.test(ch) ? pad(ch) : ch;
       if (book) {
         if (sheet.open && sheetBook !== book) closeSheetUi();

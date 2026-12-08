@@ -31,13 +31,19 @@ window.PF_DATA.school = {
       },
 {
        "title": "RSCERT Textbooks & e-Jaadui Pitara",
-       "desc": "Rajasthan state board books & teachers' guides | e-Jaadui Pitara: play-based learning with toys, puzzles, flashcards, stories and AI bots (Katha Sakhi, Parent Tara, Teacher Tara) in 13 Indian languages",
+       "featured": true,
+       "desc": "Rajasthan's new RSCERT books for Class 1 to 5, read lesson by lesson right here, plus e-Jaadui Pitara for play-based learning.",
        "resourceId": "rscert-ejaadui-pitara-1-1-1",
        "links": [
         {
+         "label": "Rajasthan books",
+         "urls": [
+          "/ncert/?shelf=rajasthan&class=1-5"
+         ]
+        },
+        {
          "label": "Web",
          "urls": [
-          "https://rajshaladarpan.rajasthan.gov.in/ShalaSamvad/Home/FreeTextBooks.aspx",
           "https://ejaaduipitara.ncert.gov.in/"
          ]
         }
@@ -577,6 +583,12 @@ window.PF_DATA.school = {
          ]
         },
         {
+         "label": "Rajasthan books",
+         "urls": [
+          "/ncert/?shelf=rajasthan&class=6-8"
+         ]
+        },
+        {
          "label": "YouTube",
          "urls": [
           "https://www.youtube.com/@ncertofficial/playlists"
@@ -853,8 +865,14 @@ window.PF_DATA.school = {
       },
       {
        "title": "BSER Rajasthan",
-       "desc": "State Board Books Class 9–12 Free - Free download of Rajasthan state board textbooks for Class 9–12",
+       "desc": "RBSE's Rajasthan-only books for Class 9 to 12, such as Rajasthan Ko Jano and Sanskrit. Every other subject uses the NCERT book.",
        "links": [
+        {
+         "label": "Rajasthan books",
+         "urls": [
+          "/ncert/?shelf=rajasthan&class=9-12"
+         ]
+        },
         {
          "label": "Web",
          "urls": [
