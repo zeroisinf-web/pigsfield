@@ -146,13 +146,13 @@ window.PF_DATA.school = {
        "resourceId": "arvind-gupta-toys-1-1-8",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
           "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
-         "label": "Offline download (288 MB)",
+         "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
@@ -514,13 +514,13 @@ window.PF_DATA.school = {
        "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
           "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
-         "label": "Offline download (288 MB)",
+         "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
@@ -1150,13 +1150,13 @@ window.PF_DATA.school = {
        "desc": "Activity Guide, Nursery–Class 12 - 1,243 Arvind Gupta activity sheets arranged by NCERT class and chapter, with search by material and 844 how-to videos in English and Hindi. Use it online, or download one 288 MB file that works without internet on a computer",
        "links": [
         {
-         "label": "Web",
+         "label": "Open online",
          "urls": [
           "https://zeroisinf-web.github.io/toys-from-trash/"
          ]
         },
         {
-         "label": "Offline download (288 MB)",
+         "label": "Download (288 MB)",
          "urls": [
           "https://github.com/zeroisinf-web/toys-from-trash/releases/latest/download/Toys-from-Trash-Guide-offline.html"
          ]
