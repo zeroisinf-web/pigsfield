@@ -45,7 +45,7 @@ window.PF_DATA.school = {
       },
       {
        "title": "Sampark, Mission Gyan & Magnet Brains",
-       "desc": "Free school video courses and activity-based lessons for Class 1–5 - Sampark Foundation: activity-based teaching for Class 1–8 | Mission Gyan (Ekaksha): Class 1–5 video lessons | Magnet Brains: full KG–Class 5 courses and NCERT solutions",
+       "desc": "Free school video courses and activity-based lessons for Class 1–5 - Sampark Foundation: activity-based teaching for Class 1–8 | Mission Gyan (Ekaksha): Class 1–5 video lessons | Magnet Brains: full KG–Class 5 courses and NCERT solutions | Pathyacharya: AI-powered study app aligned with NCERT for Class 1–5",
        "resourceId": "sampark-foundation-1-1-3",
        "symbol": "🏫",
        "links": [
@@ -103,6 +103,14 @@ window.PF_DATA.school = {
          "tag": "School & exam prep",
          "urls": [
           "https://play.google.com/store/apps/details?id=com.mission.gyan&hl=en_IN"
+         ]
+        },
+        {
+         "label": "App",
+         "name": "Pathyacharya",
+         "tag": "AI study app · Class 1–5",
+         "urls": [
+          "https://play.google.com/store/apps/details?id=com.schooglink.curriculum.pathcharya"
          ]
         }
        ]
@@ -230,29 +238,6 @@ window.PF_DATA.school = {
          "tag": "NCERT lessons · Class 1–5",
          "urls": [
           "https://www.youtube.com/@khanacademyhindi"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Pathyacharya & Tiwari Academy",
-       "desc": "NCERT study help for Nursery–Class 5 - Pathyacharya: AI-powered study app aligned with NCERT for Class 1–5 | Tiwari Academy: free NCERT solutions, worksheets and PDFs",
-       "resourceId": "pathyacharya-1-1-13",
-       "links": [
-        {
-         "label": "Web",
-         "name": "Tiwari Academy",
-         "tag": "Worksheets & PDFs · Nursery–5",
-         "urls": [
-          "https://www.tiwariacademy.com/ncert-solutions/nursery/"
-         ]
-        },
-        {
-         "label": "App",
-         "name": "Pathyacharya",
-         "tag": "AI study app · Class 1–5",
-         "urls": [
-          "https://play.google.com/store/apps/details?id=com.schooglink.curriculum.pathcharya"
          ]
         }
        ]
@@ -731,19 +716,6 @@ window.PF_DATA.school = {
          "label": "App",
          "urls": [
           "https://play.google.com/store/apps/details?id=cce.guru"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Tiwari Academy",
-       "desc": "Class 6–8 Free NCERT Solutions + PDFs - Free NCERT solutions and printable worksheets for Class 6–8 students",
-       "resourceId": "tiwari-academy-2-1-14",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://www.tiwariacademy.com/"
          ]
         }
        ]
@@ -1323,19 +1295,6 @@ window.PF_DATA.school = {
          "label": "App",
          "urls": [
           "https://play.google.com/store/apps/details?id=org.khanacademy.android"
-         ]
-        }
-       ]
-      },
-      {
-       "title": "Tiwari Academy",
-       "desc": "Class 9–12 Free NCERT Solutions - Free NCERT solutions, notes and worksheets for Class 9–12 by Tiwari Academy",
-       "resourceId": "tiwari-academy-3-1-28",
-       "links": [
-        {
-         "label": "Web",
-         "urls": [
-          "https://www.tiwariacademy.com/"
          ]
         }
        ]

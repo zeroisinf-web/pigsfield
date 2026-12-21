@@ -35,7 +35,7 @@
   };
 
   const dataScripts = {
-    school: "js/data/school.js?v=012e911f45c6",
+    school: "js/data/school.js?v=93048257f2c0",
     teach: "js/data/teach.js?v=ba0ee06e1d0e",
     tools: "js/data/tools.js?v=78e7d4748c46",
     exams: "js/data/exams.js?v=2e1a8226c4ee",
@@ -202,7 +202,6 @@
     { key: "magnet-brains", symbol: "🧲", match: /magnet brains|magnetbrains\.com/ },
     { key: "mission-gyan", symbol: "💡", match: /mission gyan|missiongyan\.com/ },
     { key: "arvind-gupta-toys", symbol: "🧸", match: /arvind gupta toys|arvindguptatoys\.com/ },
-    { key: "tiwari-academy", symbol: "📐", match: /tiwari academy|tiwariacademy\.com/ },
     { key: "bodhaguru", symbol: "🧠", match: /\bbodhaguru\b/ },
     { key: "aumsum", symbol: "🧪", match: /aumsum/ },
     { key: "veritasium", symbol: "🔬", match: /\bveritasium\b/ },
