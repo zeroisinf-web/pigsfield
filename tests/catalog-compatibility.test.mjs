@@ -58,8 +58,8 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
 
   assert.equal(teacherTraining.resourceIdSection, 1);
   assert.equal(vocational.resourceIdSection, 2);
-  // 151 since the RSCERT and e-Jaadui Pitara card folded into the NCERT Library card.
-  assert.ok(groupedItemCount(data.school) >= 151);
+  // 148 after removing Tiwari Academy (3 cards) and folding Pathyacharya into the Sampark card.
+  assert.ok(groupedItemCount(data.school) >= 148);
   // 23 since the misfiled duplicate of Rajasthan Sampark was merged into /rights/.
   assert.ok(groupedItemCount(data.teach) >= 23);
 
@@ -88,7 +88,9 @@ test("moved catalogs preserve their original resource ID section numbers", () =>
   // cards pin their old ids.
   // 2026-12-08: RSCERT (now the Rajasthan shelf) and e-Jaadui Pitara folded back into the
   // Nursery–5 NCERT Library card (-1, id rscert-ejaadui-pitara-1-1-1 retired).
-  assert.equal(checked, 272, "every resource that has a page of its own must keep its id");
+  // 2026-12-21: Tiwari Academy removed (tiwari-academy-2-1-14, tiwari-academy-3-1-28) and
+  // Pathyacharya shifted into sampark-foundation-1-1-3 (pathyacharya-1-1-13 retired).
+  assert.equal(checked, 269, "every resource that has a page of its own must keep its id");
 });
 
 test("every topic card shares a link to its own anchor", () => {
