@@ -15,7 +15,8 @@ import { WATCH_ROUTES, build as buildWatch } from "./build-watch.mjs";
 import { posterTarget } from "../worker/poster.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP_DIRS = new Set([".git", "node_modules"]);
+// maidan/ is a separate app, copied in from its own repository.
+const SKIP_DIRS = new Set([".git", "node_modules", "maidan"]);
 // Hubs and topic pages carry a social card of their own (tools/build-og.mjs); every other
 // page keeps the site card.
 const OG_ROUTES = new Set(ogCards().map((card) => card.route));

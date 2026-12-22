@@ -20,7 +20,8 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP_DIRS = new Set([".git", "node_modules"]);
+// maidan/ is a separate app, copied in from its own repository.
+const SKIP_DIRS = new Set([".git", "node_modules", "maidan"]);
 
 function siteSource(root) {
   return fs.readFileSync(path.join(root, "js", "site.js"), "utf8");

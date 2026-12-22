@@ -20,7 +20,7 @@ const check = process.argv.includes('--check');
 const sources = new Map();
 (function collect(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'maidan') continue; // maidan/ is a separate app
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) { collect(file); continue; }
     if (entry.name.endsWith('.html') || entry.name.endsWith('.js')) sources.set(file, fs.readFileSync(file, 'utf8'));

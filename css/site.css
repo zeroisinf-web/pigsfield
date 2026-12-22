@@ -233,6 +233,28 @@ strong { font-weight: 600; }
 .home-hero h1 { max-width: 16ch; margin: 0; font-size: clamp(2.2rem, min(4.6vw, 6.6svh), 3.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
 .home-hero h1 em { font-style: normal; color: var(--ink-soft); }
 .hero-lede { max-width: 46rem; margin: 0; font-size: 1.08rem; line-height: 1.45; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem .75rem; margin-top: .1rem; }
+/* Maidan: the one filled button on the page, in the game site's own indigo. */
+.hero-maidan {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  padding: .2rem 1.35rem .2rem .3rem;
+  border-radius: var(--radius-pill);
+  background: #1c2c63;
+  color: #fffaf0;
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+.hero-maidan:hover { background: #2a3f86; }
+.hero-maidan-mark { flex: 0 0 auto; width: 2.9rem; height: 2.9rem; }
+.hero-maidan-mark img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.hero-maidan-text { display: grid; gap: .1rem; }
+.hero-maidan strong { font-size: 1.02rem; font-weight: 700; }
+.hero-maidan small { font-size: .82rem; }
+
 .hero-guide {
   display: inline-flex;
   align-items: center;
