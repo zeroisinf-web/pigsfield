@@ -1,5 +1,6 @@
 // पासा-दौड़: पचीसी, चौपड़, अष्ट-कष्टे, तायम, पांची...
 import {s,h,L,calm} from '../core.js';
+import {flow} from '../flow.js';
 const R=(p,k,c)=>{let[x,y]=p;for(let i=0;i<k;i++){const t=x;x=y;y=2*c-t}return[x,y]}; // घड़ी की उल्टी दिशा में 90°
 const key=p=>p[0]+','+p[1];
 // क्रॉस बोर्ड: भुजा की लंबाई a, चौड़ाई 3 (या w)
@@ -96,7 +97,7 @@ export default function(c){const np=c.mode==='four'?4:2,G=setup(c.v,np),C=G.c,W0
   if(C.home){const[x,y,w,hh]=C.home;svg.append(s('rect',{x:pad+x*u,y:y0+y*u,width:w*u,height:hh*u,rx:14,fill:'#fffaf0'}),s('text',{x:pad+(x+w/2)*u,y:y0+(y+hh/2)*u+22,'text-anchor':'middle','font-size':64,'font-weight':800,fill:'#7a3514'},L('घर','Home')))}
   const lane=new Map();if(C.home)G.pl.forEach((a,t)=>C.paths[a].slice(-(C.size-3)/2).forEach(p=>lane.set(key(p),COL[np===4?t:t*2])));
   for(const k of cells){const[x,y]=XY(k);svg.append(C.cyc?s('circle',{cx:x,cy:y,r:62,fill:'#fff3dc',stroke:'#7a3514','stroke-width':4}):s('rect',{x:x-u/2,y:y-u/2,width:u,height:u,fill:lane.has(k)?`color-mix(in srgb,${lane.get(k)} 45%,#fff3dc)`:'#fff3dc',stroke:'#7a3514','stroke-width':3}));if(C.safe.has(k)||(C.end==='in'&&k===key(C.paths[0].at(-1))))svg.append(s('path',{d:`M${x-u/2+8},${y-u/2+8}l${u-16},${u-16}M${x+u/2-8},${y-u/2+8}l${16-u},${u-16}`,stroke:'#c4622f','stroke-width':5}))}
-  const g=s('g');svg.append(g);const dbox=h('div',{style:'display:flex;gap:8px;min-height:58px;align-items:center;justify-content:center;flex-wrap:wrap'}),btn=h('button',{class:'cta big',style:'min-width:180px;min-height:58px;font-size:21px',onclick:()=>roll()});c.stage.append(svg,dbox,h('div',{class:'ctl'},btn));
+  const g=flow(s('g'));svg.append(g);const dbox=h('div',{style:'display:flex;gap:8px;min-height:58px;align-items:center;justify-content:center;flex-wrap:wrap'}),btn=h('button',{class:'cta big',style:'min-width:180px;min-height:58px;font-size:21px',onclick:()=>roll()});c.stage.append(svg,dbox,h('div',{class:'ctl'},btn));
   const col=t=>COL[np===4?t:t*2],nm=t=>c.mode==='ai'?(t?L('कंप्यूटर','Computer'):L('आप','You')):L(...CN[np===4?t:t*2]),hum=()=>c.mode!=='ai'||S.t===0;
   const DV=C.dice.val?(C.dice.sticks?L('डंडियाँ फेंकें','Throw sticks'):L('कौड़ियाँ फेंकें','Throw cowries')):L('पासा फेंकें','Throw dice');
   const cw=up=>s('svg',{viewBox:'0 0 40 52',width:36,height:47},s('ellipse',{cx:20,cy:26,rx:17,ry:23,fill:up?'#fff7e2':'#ecd3a4',stroke:'#7a5a2a','stroke-width':2.5}),up?s('path',{d:'M20 8v36M16 13l8 0M15 20h10M15 27h10M15 34h10M17 40h6',stroke:'#5b3a12','stroke-width':3}):s('path',{d:'M12 16c6-6 12-5 16 0',stroke:'#c79a55','stroke-width':3,fill:'none'}));
@@ -111,10 +112,10 @@ export default function(c){const np=c.mode==='four'?4:2,G=setup(c.v,np),C=G.c,W0
     const w=G.over(S);c.score(S.p.map((P,t)=>[nm(t),C.kill?P.filter(q=>q!=null).length:C.park!=null?P.filter(q=>q!=null&&q>=C.park).length:P.filter(q=>q>=G.HOME).length+'/'+C.n,S.t===t&&w==null]));
     btn.textContent=DV;btn.disabled=phase!=='roll'||!hum()||w!=null||busy}
   let sel=null;
-  function tok(x,y,t,ms,n=1){const e=s('g',{transform:`translate(${x} ${y})`,style:ms?'cursor:pointer':'',tabindex:ms?0:null,role:ms?'button':null,'aria-label':ms?nm(t)+' '+L('गोटी','piece'):null,onclick:ms?()=>pick(ms):null,onkeydown:ms?ev=>{if(ev.key==='Enter')pick(ms)}:null});if(ms)e.append(s('circle',{r:46,fill:'#ffc72c',opacity:.85}));
+  function tok(x,y,t,ms,n=1){const e=s('g',{'data-p':t,'data-n':n,transform:`translate(${x} ${y})`,style:ms?'cursor:pointer':'',tabindex:ms?0:null,role:ms?'button':null,'aria-label':ms?nm(t)+' '+L('गोटी','piece'):null,onclick:ms?()=>pick(ms):null,onkeydown:ms?ev=>{if(ev.key==='Enter')pick(ms)}:null});if(ms)e.append(s('circle',{r:46,fill:'#ffc72c',opacity:.85}));
     e.append(s('ellipse',{cy:26,rx:31,ry:12,fill:'#0005'}),s('path',{d:'M-29 24c0 14 58 14 58 0L13-8a19 19 0 1 0-26 0z',fill:col(t),stroke:'#1b1206','stroke-width':4}),s('ellipse',{cx:-5,cy:-24,rx:6,ry:4,fill:'#fff',opacity:.75}));if(n>1)e.append(s('circle',{cx:24,cy:-24,r:20,fill:'#1b1206'}),s('text',{x:24,y:-14,'text-anchor':'middle','font-size':28,'font-weight':800,fill:'#fff'},String(n)));g.append(e)}
   function pick(ms){const xs=new Set(ms.map(m=>m.to));if(ms.length===1||xs.size===1)return act(ms[0]);sel=ms[0];draw();c.msg(L('कितने घर? नीला घेरा छुएँ','How far? Tap a blue ring'))}
-  function act(m){sel=null;const t=S.t;S=G.play(S,m);last=m;if(S.bonus)extra++;const w=G.over(S);if(w!=null){phase='end';draw();return c.msg(w===9?L('बराबरी','Draw'):L(`${nm(w)} जीत गए!`,`${nm(w)} won!`),true,w!==9&&(c.mode!=='ai'||!w))}
+  function act(m){sel=null;const t=S.t,p0=S.p[t][m.i];if(p0>=0&&m.to>p0&&m.to-p0<40)g.path=Array.from({length:m.to-p0+1},(_,i)=>p0+i).filter(p=>p<G.HOME||C.cyc).map(p=>XY(G.sq(t,p)));S=G.play(S,m);last=m;if(S.bonus)extra++;const w=G.over(S);if(w!=null){phase='end';draw();return c.msg(w===9?L('बराबरी','Draw'):L(`${nm(w)} जीत गए!`,`${nm(w)} won!`),true,w!==9&&(c.mode!=='ai'||!w))}
     after((m.foe?C.kill||C.park!=null?L('गोटी मारी! ','Captured! '):L('गोटी काटी! एक फेंक और। ','Sent home! Throw again. '):m.own?L('गोटियाँ जुड़ीं! ','Pieces joined! '):''))}
   function after(pre=''){const can=S.q.some(x=>G.moves(S,x).length);if(can){phase='move';draw();if(hum())c.msg(pre+L('चमकती गोटी चुनें','Choose a glowing piece'));else tm=setTimeout(cpu,calm.matches?30:650);return}
     const stuck=S.q.length;S={...S,q:[],nh:-1,st:stuck?S.st+1:S.st};if(extra>0){extra--;phase='roll'}else{S.t=(S.t+1)%S.p.length;phase='roll'}draw();next(pre+(stuck&&!pre?L('चाल नहीं बनी। ','No move. '):''))}

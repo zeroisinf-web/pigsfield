@@ -31,12 +31,17 @@ export const CAT=[null,
 export const cat=(c)=>L(CAT[c][0],CAT[c][1]);
 export const D={};           // games, map, src
 export const bySlug=new Map();
-export async function load(){
-  const [g,m]=await Promise.all(['data/games.json','data/map.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()})));
-  Object.assign(D,g,{map:m,st:m.states}); D.games.forEach((x,i)=>{x.x=i;bySlug.set(x.i,x)});
-}
+// तीन किस्तें: नक्शा पहले, बाक़ी उसके दिखते ही पीछे-पीछे। जिस पन्ने को जो चाहिए, वही रुकता है
+const P={},get=u=>fetch(`data/${u}.json`,{credentials:'same-origin',mode:'cors'}).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+const once=(k,f)=>()=>P[k]??=get(k).then(f).then(()=>{once.ok[k]=1},e=>{P[k]=null;throw e});once.ok={};
+export const load=once('map',m=>{D.map=m;D.st=m.states});
+export const need={games:once('games',g=>{const{st,...o}=g;Object.assign(D,o);D.games.forEach((x,i)=>{x.x=i;bySlug.set(x.i,x)});for(const k in st)Object.assign(D.st[k],st[k])}),
+  shapes:once('shapes',s=>{D.shapes=s}),story:once('story',s=>{D.story=s})};
+export const has=(...k)=>k.every(x=>once.ok[x]);
+export const bring=(...k)=>Promise.all(k.map(x=>need[x]()));
 export const nm=g=>L(g.h,g.e);
 export const sn=k=>k==='IN'?L('अखिल भारतीय','All India'):L(D.st[k].hi,D.st[k].en);
+export const sorter=f=>{const c=new Intl.Collator(LANG.v==='en'?'en':'hi').compare;return(a,b)=>c(f(a),f(b))};
 export const short=t=>t.split(/ [\/(:]/)[0];
 export const STAT={D:['यहीं खेलें','Play here'],S:['खेलें','Play'],Q:['नियम चाहिए','Rules wanted'],R:['नियम खो गए','Rules lost'],H:['सिर्फ़ इतिहास','History only']};
 export const stat=g=>g.g?L('खेलें','Play'):g.p==='S'||g.p==='D'?L('मैदान में','Outdoors'):L(...STAT[g.p]);

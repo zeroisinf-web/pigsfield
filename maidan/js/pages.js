@@ -1,4 +1,3 @@
-import {by} from './home.js';
 import {h,L,LANG,D,CAT,cat,sn,nm,item,nf} from './core.js';
 import {cloth,css} from './cloth.js';
 const page=(...k)=>h('div',{class:'page'},h('div',{class:'wrap',style:'padding-block:26px 60px'},k));
@@ -18,7 +17,7 @@ const KIND={govt:['सरकारी','Government'],data:['आँकड़े',
 export const srcLine=c=>{const s=D.src[c];return h('li',null,s.u?h('a',{href:s.u,target:'_blank',rel:'noopener'},s.t):s.t,h('small',null,[L(...(KIND[s.k]||[s.k,s.k])),s.y||null].filter(Boolean).join(', ')))};
 export function about(main){
   const use={};D.games.forEach(g=>g.r.forEach(r=>use[r]=(use[r]||0)+1));
-  main.replaceChildren(page(h('h1',{style:'font-size:36px;margin-bottom:12px'},L('स्रोत और नक्शा','Sources and map')),h('p',null,by()),h('div',{class:'cols',style:'padding-top:10px'},h('div',null,
+  main.replaceChildren(page(h('h1',{style:'font-size:36px;margin-bottom:12px'},L('स्रोत और नक्शा','Sources and map')),h('div',{class:'cols',style:'padding-top:10px'},h('div',null,
     h('section',null,h('h2',null,L('भरोसे का स्तर','How sure are we')),h('ul',{class:'fact'},[[L('पक्का','Firm'),L('सरकारी, शोध या पुरानी किताब में नाम और जगह दोनों दर्ज।','Name and place are both in a government, research or old printed source.')],[L('ठीक-ठाक','Fair'),L('एक लिखित स्रोत में दर्ज, दूसरी जगह से मिलान नहीं हुआ।','In one written source, not cross-checked.')],[L('कच्चा','Weak'),L('सिर्फ़ नाम या याद के सहारे; पक्का स्रोत जुड़ना बाक़ी।','Only a name or recollection; a firm source is still to be added.')]].map(([a,b])=>h('li',null,h('b',null,a),h('small',{style:'font-size:16px'},b))))),
     h('section',null,h('h2',null,L('नक्शे पर खेल की जगह','Where a game is pinned')),h('p',null,L('कंचा वहाँ रखा है जहाँ खेल का सबसे पुराना लिखित ठिकाना मिला। यह ज़रूरी नहीं कि खेल वहीं जन्मा हो। जहाँ ठीक जगह दर्ज नहीं थी, वहाँ कंचा राज्य के भीतर कहीं भी रखा है और छूने पर यह लिखा दिखता है।','A marble sits at the oldest written location we found. The game was not necessarily born there. Where no exact place is recorded the marble is simply somewhere inside the state, and says so when you tap it.')),
       h('p',null,L('सीमाएँ: ','Boundaries: '),h('a',{href:'https://github.com/datameet/maps',target:'_blank',rel:'noopener'},'DataMeet India community'),L(' के नक्शे से, CC BY 4.0, आकार छोटा किया गया। लक्षद्वीप के द्वीप और माहे सही जगह पर हैं, पर दिखने के लिए बड़े बनाए गए हैं। यह नक्शा सिर्फ़ खेल दिखाने के लिए है।',', CC BY 4.0, simplified. The Lakshadweep islands and Mahé are in the right place but drawn larger so they can be seen. This map is only for showing games.'))),

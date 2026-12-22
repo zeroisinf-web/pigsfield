@@ -1,5 +1,6 @@
 // ताश और गंजीफ़ा
 import {h,s,L,calm} from '../core.js';
+import {glideCards} from '../flow.js';
 const SU=[['हुकुम','Spades','#1b1b1b'],['पान','Hearts','#c81e1e'],['चिड़ी','Clubs','#1b1b1b'],['ईंट','Diamonds','#c81e1e']];
 const PIP=['M12 2C9 7 3 10 3 15a4.5 4.5 0 0 0 7.6 3.2L9 22h6l-1.6-3.8A4.5 4.5 0 0 0 21 15c0-5-6-8-9-13z','M12 21C5 15 2 11.500 2 7.500A5 5 0 0 1 12 6a5 5 0 0 1 10 1.500C22 11.500 19 15 12 21z','M12 2a4.600 4.600 0 0 0-4 6.900A4.600 4.600 0 1 0 10.700 16.500L9 22h6l-1.700-5.500A4.600 4.600 0 1 0 16 8.900 4.600 4.600 0 0 0 12 2z','M12 1.500 20 12l-8 10.500L4 12z'];
 const RK={11:'J',12:'Q',13:'K',14:'A'},rk=r=>RK[r]||r;
@@ -34,15 +35,15 @@ export const DB={shuf,deck,F};
 // ---------- पत्ता ----------
 export function card(c,{on,dim,sm,pick,back}={}){
   const st=`position:relative;display:inline-block;flex:none;width:${sm?50:58}px;height:${sm?72:84}px;border-radius:8px;border:${pick?'3px solid #0b5cff':'1px solid #0006'};background:${back?'repeating-linear-gradient(45deg,#8c1c13 0 6px,#b3392d 6px 12px)':'#fffdf6'};padding:0;box-shadow:0 1px 3px #0005;opacity:${dim?.45:1};line-height:1;font-weight:800;${pick?'translate:0 -10px;':''}`;
-  if(back)return h('span',{style:st});let lab,inner;if(c.or)c={...c,s:c.os,r:c.or};
+  if(back)return h('span',{style:st,'data-c':'#'});const id=(c.g?'g':'')+c.s+'-'+c.r;let lab,inner;if(c.or)c={...c,s:c.os,r:c.or};
   if(c.g){lab=L(...c.g);inner=h('span',{style:`position:absolute;inset:0;border-radius:50%;margin:${sm?'11px 0':'13px 0'};background:${c.col};color:#fff;display:grid;place-content:center;text-align:center`},h('b',{style:'font-size:19px'},c.r===12?L('राजा','Raja'):c.r===11?L('मंत्री','Mir'):String(c.r)),h('span',{style:'font-size:12px;margin-top:3px'},lab))}
   else{lab=L(...SU[c.s]);inner=[h('span',{style:`position:absolute;left:6px;top:6px;font-size:${sm?18:21}px;color:${SU[c.s][2]}`},String(rk(c.r))),s('svg',{viewBox:'0 0 24 24',style:`position:absolute;right:5px;bottom:6px;width:${sm?24:30}px;height:${sm?24:30}px`},s('path',{d:PIP[c.s],fill:SU[c.s][2]})),s('svg',{viewBox:'0 0 24 24',style:`position:absolute;left:6px;top:${sm?27:31}px;width:13px;height:13px`},s('path',{d:PIP[c.s],fill:SU[c.s][2]}))]}
-  return h(on?'button':'span',{style:st+(on?'cursor:pointer':''),onclick:on,'aria-label':`${rk(c.r)} ${lab}`},inner)}
+  return h(on?'button':'span',{'data-c':id,style:st+(on?'cursor:pointer':''),onclick:on,'aria-label':`${rk(c.r)} ${lab}`},inner)}
 export const again=(c,a)=>a.append(h('button',{class:'cta',onclick:c.restart},L('फिर से खेलें','Play again')));
 export const row=(a,g=5)=>h('div',{style:`display:flex;flex-wrap:wrap;gap:${g}px;justify-content:center`},a);
 export const big=(t,f)=>h('button',{class:'line',style:'min-width:56px',onclick:f},t);
 const suitIcon=x=>h('span',{style:'display:inline-flex;gap:6px;align-items:center;background:#fffdf6;color:#1b1206;border-radius:99px;padding:2px 12px'},L('तुरुप: ','Trump: '),s('svg',{viewBox:'0 0 24 24',width:18,height:18},s('path',{d:PIP[x],fill:SU[x][2]})),L(SU[x][0],SU[x][1]));
-export default function(c){const {v}=c;let dead=false,tms=[];const wait=(f,ms)=>{tms.push(setTimeout(()=>{if(!dead)f()},calm.matches?Math.min(ms,250):ms))};const area=h('div',{style:'width:100%;display:flex;flex-direction:column;gap:16px;align-items:center'});c.stage.append(area);
+export default function(c){const {v}=c;let dead=false,tms=[];const wait=(f,ms)=>{tms.push(setTimeout(()=>{if(!dead)f()},calm.matches?Math.min(ms,250):ms))};const area=glideCards(h('div',{style:'width:100%;display:flex;flex-direction:column;gap:16px;align-items:center'}));c.stage.append(area);
   const X={c,v,area,wait,dead:()=>dead};({satti,bhabhi,teenpatti,naqsh,rummy,wipe:rummy,openr:rummy,marriage:rummy,fishb:rummy,match,rangm}[v]||tricks)(X);return()=>{dead=true;tms.forEach(clearTimeout)}}
 export const NM=(np,i,tm)=>i===0?L('आप','You'):tm&&i===2?L('साथी','Partner'):np===2?L('कंप्यूटर','Computer'):L(['','रमा','श्याम','मीरा'][i],['','Rama','Shyam','Meera'][i]);
 // ---------- हाथ बनाने वाले खेल ----------

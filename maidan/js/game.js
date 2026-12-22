@@ -1,4 +1,4 @@
-import {h,s,$,L,LANG,D,CAT,cat,nm,sn,item,toast,stat,STAT} from './core.js';
+import {h,s,$,L,LANG,D,CAT,cat,nm,bring,sn,item,toast,stat,STAT} from './core.js';
 import {srcLine} from './pages.js';
 import {openSuggest} from './suggest.js';
 import {HOW,CATHOW,OWN} from './how.js';
@@ -16,12 +16,14 @@ function mini(g){
   const x=D.st[k],[a,b,c,d]=x.b,p=Math.max(c-a,d-b)*.06+.3,pin=x.pins.find(q=>q[0]===g.x),W=c-a+2*p,H=d-b+2*p,u=Math.max(W/300,H/230),id='mm'+g.c;
   return s('svg',{viewBox:`${a-p} ${b-p} ${W} ${H}`,role:'img','aria-label':sn(k)},s('path',{d:x.d,fill:'#fffaf0','stroke-linejoin':'round',opacity:pin?.4:.9}),pin?s('circle',{cx:pin[1],cy:pin[2],r:15*u,fill:'#ffc72c',stroke:'#2a1a00','stroke-width':4*u}):null)}
 export function rulesOf(g,m){ if(!g.g)return null; const{e,v,p}=parse(g.g); return m?.rules?.(v,p,e)}
+const tell=g=>{if(D.story&&!g.told){Object.assign(g,D.story[g.i]);g.told=1}};
 const steps=a=>h('ol',{class:'steps'},a.map(t=>h('li',null,t)));
 function first(g){
   const a=g.r.map(c=>D.src[c]).filter(x=>x.y&&!['wiki','web','recall','data'].includes(x.k)).sort((a,b)=>a.y-b.y)[0];
   if(!a)return L('इस खेल का तारीख वाला पुराना लिखित ज़िक्र हमें अभी नहीं मिला। जो पता है वह नीचे के स्रोतों से है।','We have not yet found a dated early record of this game. What we know comes from the sources below.');
   return a.k==='ancient'?L(`सबसे पुराना ज़िक्र जो हमें मिला: ${a.t}।`,`Earliest mention we found: ${a.t}.`):a.y<1985?L(`सबसे पुराना लिखित ज़िक्र जो हमें मिला, ${a.y} का है: ${a.t}।`,`The earliest written record we found is from ${a.y}: ${a.t}.`):L(`हमें इसका लिखित ज़िक्र ${a.y} के स्रोत में मिला: ${a.t}। खेल इससे पुराना हो सकता है, पर उसका सबूत अभी नहीं मिला।`,`We found it recorded in a ${a.y} source: ${a.t}. The game may well be older, but we have no proof yet.`)}
 export async function history(main,g){
+  if(!D.story)await bring('story');tell(g);
   wear(own(g));
   const {e}=g.g?parse(g.g):{}, how=g.i in OWN?OWN[g.i]:(e&&(HOW[g.g.split('?')[0]]||HOW[e]))||(g.p==='S'||g.p==='D'?CATHOW[g.c]:null);
   const st=g.s.filter(x=>x!=='IN'),home=g.pl?L(g.pl[0],g.pl[1])+', '+sn(g.s[0]):st.length?sn(st[0]):null;
@@ -47,14 +49,14 @@ export async function history(main,g){
       near.length?h('section',null,h('h2',null,L('ऐसे और खेल','More like this')),h('ul',{class:'ls'},near.map(x=>h('li',null,item(x))))):null))));
   if(g.g)try{const r=rulesOf(g,await engine(e));if(r)rb.replaceChildren(h('section',{style:'margin-top:28px'},h('h2',null,L('इस साइट पर कैसे खेलें','How it plays here')),fit(g),steps(L(...r))))}catch(x){console.error(x)}}
 // असली खेल से फ़र्क़: खेल की अपनी पंक्ति, नहीं तो देह वाले खेलों की आम पंक्ति। बिसात और ताश अपने नियमों में ख़ुद बताते हैं
-const BODY=/^(chase|aim|goal|dodge|bat|hop|toss|tops|rush|power|rhythm|kite|wheel|react)\b/,fit=g=>{const t=g.f||(BODY.test(g.g)?['वह मैदान में पूरी देह से खेला जाता है। यहाँ उसका मुख्य हिस्सा है, बाक़ी नियम स्क्रीन के लिए छोटे किए हैं।','it is played outdoors with the whole body. Here you get the main action; the other rules are cut down for the screen.']:null);return t?h('p',{class:'fit'},h('b',null,L('असली खेल से फ़र्क़: ','How the real game differs: ')),L(...t)):null};
+const BODY=/^(chase|aim|goal|dodge|bat|hop|toss|tops|rush|power|rhythm|kite|wheel|react)\b/,fit=g=>{tell(g);const t=g.f||(BODY.test(g.g)?['वह मैदान में पूरी देह से खेला जाता है। यहाँ उसका मुख्य हिस्सा है, बाक़ी नियम स्क्रीन के लिए छोटे किए हैं।','it is played outdoors with the whole body. Here you get the main action; the other rules are cut down for the screen.']:null);return t?h('p',{class:'fit'},h('b',null,L('असली खेल से फ़र्क़: ','How the real game differs: ')),L(...t)):null};
 // बोर्ड की लकड़ी के रेशे और मिट्टी के दाने: एक बार बनते हैं, सारे बोर्ड इन्हीं को पहनते हैं
 function grain(){let n=11;const r=()=>(n=(n*16807)%2147483647)/2147483647,lines=Array.from({length:22},(_,i)=>{const y=i*7+r()*4,a=r()*5;return s('path',{d:`M0 ${y}C60 ${y-a} 90 ${y+a*1.6} 160 ${y}S270 ${y-a} 320 ${y}`,fill:'none',stroke:i%3?'#4f1f0a':'#a8582c','stroke-width':.8+r()*1.6,opacity:.5})}),
   dots=Array.from({length:150},()=>s('circle',{cx:r()*180,cy:r()*180,r:.7+r()*1.5,fill:['#7a3214','#e59a68','#8d4320','#d9885a'][r()*4|0],opacity:.6}));
   return s('svg',{width:0,height:0,style:'position:absolute','aria-hidden':'true'},s('defs',null,s('pattern',{id:'wood',width:320,height:154,patternUnits:'userSpaceOnUse'},s('rect',{width:320,height:154,fill:'#7a3514'}),lines,s('path',{d:'M210 74c14-7 34-7 44 0s-30 9-44 0ZM216 74c10-4 24-4 32 0',fill:'none',stroke:'#4f1f0a','stroke-width':1.8,opacity:.6})),
     s('pattern',{id:'soil',width:180,height:180,patternUnits:'userSpaceOnUse'},s('rect',{width:180,height:180,fill:'#b4532a'}),dots)))}
 export async function play(main,g,live=()=>true){
-  if(!g.g)return void(location.hash='#/g/'+g.i); const {e,v,p}=parse(g.g),m=await engine(e); if(!live())return; wear(own(g)); let end,mode,level=1,done=0;
+  if(!g.g)return void(location.hash='#/g/'+g.i); const {e,v,p}=parse(g.g),[m]=await Promise.all([engine(e),D.story||bring('story').catch(()=>{})]); if(!live())return; wear(own(g)); let end,mode,level=1,done=0;
   const patch=()=>{if(!done){done=1;clearTimeout(tm);earn(g)}},begin=()=>{tm??=setTimeout(patch,30000)};let tm; // पहली छुअन के बाद आधा मिनट खेला, या बाज़ी जीती
   const modes=m.modes?.(v,p,e)||['solo']; mode=modes[0]; const stage=h('div',{class:'stage',onpointerdown:e=>{begin();if(e.target.closest('.bd,.ctl button,.stage button'))snd('tok',own(g))},onkeydown:begin}),M={ai:L("कंप्यूटर से","vs computer"),two:L("दो खिलाड़ी","Two players"),four:L("चार खिलाड़ी","Four players"),solo:""},r=m.rules?.(v,p,e);
   const start=()=>{end?.();const msg=h('p',{class:'msg',role:'status','aria-live':'polite'}),sc=h('div',{class:'score'}),body=h('div',{style:'width:100%;display:flex;flex-direction:column;align-items:center;gap:12px'}),dead={v:false};

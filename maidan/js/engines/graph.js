@@ -1,5 +1,6 @@
 // रेखाओं वाले बोर्ड: बाघ-बकरी (hunt) और कूदकर मारने वाले (war)
 import {s,L,calm} from '../core.js';
+import {flow} from '../flow.js';
 // ---------- बोर्ड ----------
 const line=(a,b,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
 const grid=(w,h,q,x0=0,y0=0)=>{const o=[];for(let y=0;y<h;y++)o.push(line([x0,y0+y],[x0+w-1,y0+y],w-1));for(let x=0;x<w;x++)o.push(line([x0+x,y0],[x0+x,y0+h-1],h-1));
@@ -116,7 +117,7 @@ export default function(c){
   const xs=V.map(p=>p[0]),ys=V.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),dmin=Math.min(...eds.map(([a,b])=>Math.hypot(V[a][0]-V[b][0],V[a][1]-V[b][1]))),k=100/Math.max(dmin,.5)*.8,P=i=>[(V[i][0]-x0)*k+60,(V[i][1]-y0)*k+60],W=(x1-x0)*k+120,H=(y1-y0)*k+120,R=30;
   const svg=s('svg',{class:'bd',viewBox:`0 0 ${W} ${H}`,role:'group','aria-label':L('खेल का बोर्ड','Game board')}); c.stage.append(svg);
   svg.append(s('rect',{width:W,height:H,rx:22,fill:'var(--clay)'}),...arcs.map(r=>s('circle',{cx:-x0*k+60,cy:-y0*k+60,r:r*k,fill:'none',stroke:'#fffaf0','stroke-width':4})),...eds.filter(([a,b])=>!(arcs.length&&Math.abs(Math.hypot(...V[a])-Math.hypot(...V[b]))<.01)).map(([a,b])=>{const[p,q]=[P(a),P(b)];return s('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:'#fffaf0','stroke-width':4,'stroke-linecap':'round'})}));
-  const layer=s('g');svg.append(layer);
+  const layer=flow(s('g'));svg.append(layer);
   const you=hunt?0:0; // पहला खिलाड़ी: बकरी / नीचे वाला
   const human=t=>!ai||t===me; let me=0;
   const name=t=>hunt?(t?L('बाघ','Tigers'):L('बकरी','Goats')):(t?L('काला','Black'):L('सफ़ेद','White'));
@@ -126,7 +127,7 @@ export default function(c){
   if(hunt&&ai)btns.append(mk(L('बाघ/बकरी बदलें','Switch sides'),()=>{me=1-me;clearTimeout(timer);S=G.S;hist.length=0;sel=-1;last=null;step()}));
   const pass=mk(L('और नहीं कूदना','Stop jumping'),()=>act([-2,-2,-1]));
   const act=m=>{hist.push(S);S=G.play(S,m);last=m[1]>=0?m:null;sel=S.cont;step()};
-  const piece=(i,v)=>{const[x,y]=P(i),g=s('g',{transform:`translate(${x} ${y})`,'pointer-events':'none'});
+  const piece=(i,v)=>{const[x,y]=P(i),g=s('g',{'data-p':v>0?1:-1,'data-n':Math.abs(v),transform:`translate(${x} ${y})`,'pointer-events':'none'});
     if(hunt&&v<0){g.append(s('circle',{r:R+3,fill:'#ff9f1c',stroke:'#2a1a00','stroke-width':3}),s('path',{d:'M-24-14l-3-15 14 6zM24-14l3-15-14 6z',fill:'#ff9f1c',stroke:'#2a1a00','stroke-width':3}),s('path',{d:'M-8-26l3 11M8-26l-3 11M0-30v12M-31-2l12 2M31-2l-12 2M-29 10l11-2M29 10l-11-2',stroke:'#2a1a00','stroke-width':4,'stroke-linecap':'round'}),s('circle',{cx:-10,cy:-3,r:4,fill:'#2a1a00'}),s('circle',{cx:10,cy:-3,r:4,fill:'#2a1a00'}),s('path',{d:'M-6 8h12l-6 6zM0 14c-3 6-9 6-11 3M0 14c3 6 9 6 11 3',fill:'#2a1a00',stroke:'#2a1a00','stroke-width':2.5}))}
     else if(hunt){g.append(s('path',{d:'M-14-20c-14-6-16 6-12 12M14-20c14-6 16 6 12 12',fill:'none',stroke:'#5b4a35','stroke-width':6,'stroke-linecap':'round'}),s('ellipse',{ry:R-3,rx:R-7,fill:'#fffdf7',stroke:'#5b4a35','stroke-width':3}),s('circle',{cx:-8,cy:-6,r:3.5,fill:'#2b2216'}),s('circle',{cx:8,cy:-6,r:3.5,fill:'#2b2216'}),s('path',{d:'M-5 8h10M0 8v6',stroke:'#5b4a35','stroke-width':3,'stroke-linecap':'round'}));if(v>1)g.append(s('circle',{cx:22,cy:-20,r:16,fill:'#1c4a2a'}),s('text',{x:22,y:-13,'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#fff'},String(v)))}
     else g.append(s('circle',{r:R-2,cy:3,fill:'#0004'}),s('circle',{r:R-3,fill:v>0?'#fffdf7':'#22211f',stroke:v>0?'#b9a98c':'#000','stroke-width':3}),s('circle',{r:R-13,fill:'none',stroke:v>0?'#d9ccb4':'#55524d','stroke-width':3}));return g};
