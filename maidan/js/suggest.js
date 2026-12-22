@@ -18,10 +18,14 @@ async function add(o){
 async function report(o){
   const r=await fetch(DB+':commit'+KEY,{method:'POST',body:JSON.stringify({writes:[{transform:{document:`projects/${CFG.projectId}/databases/(default)/documents/suggestions/${o.id}`,fieldTransforms:[{fieldPath:'reports',increment:{integerValue:'1'}}]}}]})}); if(!r.ok)throw Error(r.status)}
 const when=t=>new Date(t).toLocaleDateString(LANG.v==='en'?'en-IN':'hi-IN',{day:'numeric',month:'long',year:'numeric',numberingSystem:'latn'});
-const where=()=>ONLINE?null:h('p',{class:'note'},L('अभी सुझाव सिर्फ़ इसी फ़ोन या कंप्यूटर में सहेजे जा रहे हैं। सबको दिखाने वाला डिब्बा चालू होना बाक़ी है।','For now suggestions are saved only on this device. The public box has not been switched on yet.'));
+const where=()=>ONLINE?h('p',{style:'margin:0 0 12px;color:var(--mu)'},L('आपका सुझाव तुरंत सबको दिखेगा और गूगल के फ़ायरबेस में रखा जाएगा। फ़ोन नंबर या घर का पता न लिखें।','Your suggestion becomes public at once and is stored in Google Firebase. Please leave out phone numbers and home addresses.')):h('p',{class:'note'},L('अभी सुझाव सिर्फ़ इसी फ़ोन या कंप्यूटर में सहेजे जा रहे हैं। सबको दिखाने वाला डिब्बा चालू होना बाक़ी है।','For now suggestions are saved only on this device. The public box has not been switched on yet.'));
+// डिब्बा चालू होने से पहले जो सुझाव इसी फ़ोन में सहेजे गए थे: खोएँ नहीं, और बिना पूछे सबको दिखें भी नहीं
+const waiting=(ul,n)=>ONLINE?mine().map(o=>h('li',null,h('b',null,o.name),h('span',{class:'badge'},L('सिर्फ़ इस फ़ोन में','Only on this device')),h('p',null,o.how),
+  h('button',{onclick:e=>{e.target.disabled=true;add(o).then(()=>{keep(mine().filter(x=>x.id!==o.id));drawList(ul,n)}).catch(()=>{e.target.disabled=false;toast(L('सुझाव नहीं पहुँचा, दोबारा करें','It did not go through, try again'))})}},L('सबको दिखाएँ','Make public')),
+  h('button',{onclick:()=>{keep(mine().filter(x=>x.id!==o.id));drawList(ul,n)}},L('हटाएँ','Remove')))):[];
 export function drawList(ul,n=200){
   ul.replaceChildren(h('li',null,L('सुझाव आ रहे हैं…','Loading suggestions…')));
-  list().then(a=>{ul.replaceChildren(...(a.length?a.slice(0,n).map(o=>h('li',null,h('b',null,o.name),h('span',{class:'badge'},o.ok?L('जाँचा हुआ','Checked'):L('असत्यापित','Unverified')),
+  list().then(a=>{ul.replaceChildren(...waiting(ul,n),...(a.length?a.slice(0,n).map(o=>h('li',null,h('b',null,o.name),h('span',{class:'badge'},o.ok?L('जाँचा हुआ','Checked'):L('असत्यापित','Unverified')),
       h('p',null,[o.aka&&L('दूसरे नाम: ','Also called: ')+o.aka+'\n',o.how]),h('small',null,[o.state&&sn(o.state),o.place,o.by&&L('बताया: ','told by ')+o.by,when(o.at)].filter(Boolean).join(' · ')),
       ONLINE?h('button',{onclick:e=>{e.target.disabled=true;report(o).then(()=>{e.target.textContent=L('शिकायत दर्ज हुई','Reported')}).catch(()=>{e.target.disabled=false;toast(L('शिकायत नहीं पहुँची, दोबारा करें','Report failed, try again'))})}},L('शिकायत करें','Report')):
              h('button',{onclick:()=>{keep(mine().filter(x=>x.id!==o.id));drawList(ul,n)}},L('हटाएँ','Remove')))):[h('li',null,L('अभी कोई सुझाव नहीं है। पहला आप दीजिए।','No suggestions yet. Be the first.'))]))})
